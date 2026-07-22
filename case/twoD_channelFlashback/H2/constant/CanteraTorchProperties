@@ -15,10 +15,14 @@ FoamFile
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-// off for v0.4 cold-flow validation; switches on at v0.5
-chemistry            off;
+chemistry            on;
 
-CanteraMechanismFile "ES80_H2-7-16.yaml";
+// Li et al. 2004 (9 species / 19 reactions): classic, widely validated
+// H2/O2 mechanism, shipped in-repo (no external download), appropriate at
+// atmospheric pressure. Chosen over Burke 2012 (AIS-Square download only;
+// its advantage is high-pressure fidelity we don't need) and over
+// ES80_H2-7-16 (reduced mechanism with less standard provenance).
+CanteraMechanismFile "H2_Li.yaml";
 
 transportModel       "Mix";
 

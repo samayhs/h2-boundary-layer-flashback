@@ -21,16 +21,17 @@ internalField   uniform 101325;
 
 boundaryField
 {
-    // Cold-flow (v0.4): fixed outlet pressure gives the clean Poiseuille
-    // pressure gradient. Revisit at v0.5 -- the reacting analogs use
-    // waveTransmissive (non-reflecting) here once a flame is present.
+    // waveTransmissive (non-reflecting) outlet once a flame is present:
+    // thermal expansion transients would reflect off a fixed-value patch.
+    // (v0.4 cold flow used fixedValue 101325 here.)
     inlet
     {
         type            zeroGradient;
     }
     outlet
     {
-        type            fixedValue;
+        type            waveTransmissive;
+        gamma           1.4;
         value           uniform 101325;
     }
     lowerWall

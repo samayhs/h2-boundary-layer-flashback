@@ -30,16 +30,18 @@ boundaryField
     {
         type            zeroGradient;
     }
-    // Adiabatic for cold flow (isothermal anyway). v0.5+ will use
-    // isothermal (fixedValue 300) walls -- the L&vE quenching mechanism
-    // requires cold walls.
+    // Isothermal cold walls: the L&vE quenching mechanism requires the
+    // wall to act as a heat sink -- adiabatic walls would let the flame
+    // slide upstream unimpeded and no g_crit would exist.
     lowerWall
     {
-        type            zeroGradient;
+        type            fixedValue;
+        value           uniform 300;
     }
     upperWall
     {
-        type            zeroGradient;
+        type            fixedValue;
+        value           uniform 300;
     }
     frontAndBack
     {

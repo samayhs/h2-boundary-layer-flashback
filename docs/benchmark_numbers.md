@@ -36,8 +36,18 @@ reproduces it to 0.1 % on the flashback-resolution mesh.
 
 ## v0.6 — Lewis & von Elbe critical velocity gradient (g_crit)
 
-**Status: numeric value NOT YET COMPUTED** — requires the Cantera
-S_L(phi) sweep (chemistry work stream) to be run first.
+**Status: first sweep point computed (2026-07-22).** Cantera FreeFlame,
+H2_Li mechanism, T_u = 300 K, p = 101325 Pa (`chemistry/sL_sweep.py`):
+
+| phi | S_L | T_ad | delta_f (thermal) |
+|-----|-----|------|-------------------|
+| 1.00 | 2.3209 m/s | 2380.8 K | 0.3625 mm |
+
+Implications locked in: mesh gives 7.25 cells across delta_f (50 um
+streamwise); with the d_q ~ 0.6 mm literature estimate,
+g_crit(1.0) ~ 3900 1/s < 6000 1/s at the Ub = 3 m/s baseline, so the
+baseline is predicted NOT to flash back. Full phi sweep + documented
+d_q source: v0.6.
 
 **The target.** Classical Lewis & von Elbe boundary-layer flashback
 theory: a premixed flame flashes back along a wall when the local wall

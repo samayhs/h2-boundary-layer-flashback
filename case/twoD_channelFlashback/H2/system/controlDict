@@ -23,13 +23,13 @@ startTime       0;
 
 stopAt          endTime;
 
-// v0.4 cold flow: 0.03 s = 3 flow-through times at Ub = 3 m/s (L/Ub = 10 ms);
-// inlet is already fully developed, steadiness verified between writes
-endTime         0.03;
+// v0.5 ignition transient: 10 ms covers slab ignition, core washout
+// (~2.5 ms) and any near-wall behaviour; 40 write frames for animation
+endTime         0.01;
 
-deltaT          1e-6;
+deltaT          1e-7;
 
-maxDeltaT       1e-5;
+maxDeltaT       2e-6;
 
 adjustTimeStep  yes;
 
@@ -37,7 +37,7 @@ maxCo           0.4;
 
 writeControl    adjustableRunTime;
 
-writeInterval   0.005;
+writeInterval   2.5e-4;
 
 purgeWrite      0;
 

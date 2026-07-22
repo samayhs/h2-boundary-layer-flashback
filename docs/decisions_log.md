@@ -5,6 +5,24 @@ record. Newest entries at the top.
 
 ---
 
+## 2026-07-22 — v0.5 mechanism: H2_Li (Li et al. 2004)
+
+CLAUDE.md's default suggestion was Burke et al. 2012. Chosen instead:
+**H2_Li.yaml** (Li et al. 2004, 9 species), because (a) it ships in-repo
+with DeepFlame — Burke 2012 arrives only inside the AIS-Square DNN
+bundle download; (b) it is a classic, widely validated H2/O2 mechanism;
+(c) Burke's advantage is high-pressure fidelity, irrelevant at this
+project's 1 atm operating point. ES80_H2-7-16 (the reduced mechanism the
+shipped examples run) was rejected for validation work due to less
+standard provenance. Revisit only if v0.7 DNN checkpoints turn out to be
+mechanism-locked to something else.
+
+Ground truth computed with it (Cantera FreeFlame, phi=1, 300 K, 1 atm):
+S_L = 2.3209 m/s, T_ad = 2380.8 K, delta_f = 0.3625 mm — confirming the
+v0.3 mesh design assumptions (S_L ~ 2, delta_f ~ 0.35).
+
+---
+
 ## 2026-07-21 — Upstream repo target corrected: `deepmodeling/deepflame-dev`
 
 **What changed:** CLAUDE.md originally recorded `deepflameCFD/deepflame-dev`
