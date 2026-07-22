@@ -1,0 +1,6 @@
+# OpenFOAM case files and scripts run inside WSL — keep them LF on checkout
+# (Allrun/Allclean are bash; CRLF would break them; dicts stay LF for hygiene)
+case/** text eol=lf
+chemistry/** text eol=lf
+mesh/** text eol=lf
+*.sh text eol=lf
