@@ -43,7 +43,9 @@ purgeWrite      0;
 
 writeFormat     ascii;
 
-// writePrecision    6;
+// 8 digits so small absolute-pressure differences survive the write
+// (at 6, p ~ 101325 Pa quantizes to 1 Pa and the ~2 Pa channel drop staircases)
+writePrecision  8;
 
 writeCompression on;
 
