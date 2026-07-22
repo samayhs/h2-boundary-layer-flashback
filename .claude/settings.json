@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(wsl -d Ubuntu -- bash /mnt/c/Users/samayhs/AppData/Local/Temp/claude/*)",
+      "Bash(wsl -d Ubuntu -- bash /mnt/c/Users/samayhs/AppData/Local/Temp/claude/*)",
+      "PowerShell(git *)",
+      "Bash(git *)",
+      "PowerShell($s = @'*)"
+    ]
+  }
+}
