@@ -6,6 +6,34 @@ no invented placeholders.
 
 ---
 
+## v0.4 — Cold-flow Poiseuille validation ✓ PASSED (2026-07-22)
+
+**Setup.** dfLowMachFoam, chemistry off, stoich H2/air mixture at 300 K /
+101325 Pa, Ub = 3 m/s prescribed as the analytic parabolic profile at the
+inlet (`fixedProfile` polynomial; entrance length ≈ 100 mm > L makes
+in-domain development impossible by design — see docs/mesh_design.md).
+Run to t = 0.03 s (3 flow-throughs); steady to 2.2e-6 of u_max between
+the 0.02 and 0.025 s writes.
+
+**Pass criterion:** profile shape and centerline velocity vs. analytical
+fully-developed channel solution u(y) = 4.5 − 2e6·(y − 0.0015)² m/s.
+
+| Quantity | Simulated | Reference | Deviation |
+|---|---|---|---|
+| profile max error (outlet col) | — | — | 4.2e-4 of u_max |
+| profile L2 error (outlet col) | — | — | 1.6e-4 of u_max |
+| centreline u (mid-row height) | 4.4962 m/s | 4.4943 m/s | +0.04 % |
+| wall gradient g, lower wall | 5996.1 1/s | 6000 (theory) / 5982.2 (discrete) | −0.07 % / +0.23 % |
+| wall gradient g, upper wall | 5996.1 1/s | same | identical to lower — symmetric |
+| max transverse velocity | 1.2e-4 m/s | 0 | 2.8e-5 of u_max |
+| bulk velocity in → out | 3.0003 → 3.0009 m/s | 3.0 | +0.03 % |
+
+The wall-gradient agreement matters most: g = du/dy|wall is the exact
+quantity the v0.6 flashback onset comparison is built on, and the solver
+reproduces it to 0.1 % on the flashback-resolution mesh.
+
+---
+
 ## v0.6 — Lewis & von Elbe critical velocity gradient (g_crit)
 
 **Status: numeric value NOT YET COMPUTED** — requires the Cantera

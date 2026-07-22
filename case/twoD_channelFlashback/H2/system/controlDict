@@ -23,17 +23,21 @@ startTime       0;
 
 stopAt          endTime;
 
-endTime         1e-5;
+// v0.4 cold flow: 0.03 s = 3 flow-through times at Ub = 3 m/s (L/Ub = 10 ms);
+// inlet is already fully developed, steadiness verified between writes
+endTime         0.03;
 
 deltaT          1e-6;
 
-maxDeltaT       1e-04;
+maxDeltaT       1e-5;
 
-adjustTimeStep  off;
+adjustTimeStep  yes;
+
+maxCo           0.4;
 
 writeControl    adjustableRunTime;
 
-writeInterval   0.0001;
+writeInterval   0.005;
 
 purgeWrite      0;
 

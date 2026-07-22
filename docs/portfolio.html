@@ -84,7 +84,7 @@
 
 <h1>Modeling Hydrogen Boundary-Layer Flashback</h1>
 <p class="standfirst">A decision log: every modeling choice in this project, with the alternatives it beat and the reasoning that picked it.</p>
-<p class="meta">DeepFlame (OpenFOAM + Cantera + PyTorch) · living document, updated at each project version · last updated at v0.3 (mesh), July 2026</p>
+<p class="meta">DeepFlame (OpenFOAM + Cantera + PyTorch) · living document, updated at each project version · last updated at v0.4 (cold-flow validation), July 2026</p>
 
 <div class="callout">
 <strong>The problem.</strong> Hydrogen burns roughly an order of magnitude faster than natural gas and diffuses faster than the heat it releases (Lewis number &lt; 1). In a premixed burner this creates a failure mode the industry calls <strong>boundary-layer flashback (BLF)</strong>: the flame propagates <em>upstream</em> through the slow-moving gas hugging the burner wall, into premixing hardware never designed to hold a flame. It is one of the most cited obstacles to converting gas turbines to hydrogen. This project builds a CFD model of BLF onset from scratch, validates it against classical theory, and then benchmarks a neural-network chemistry surrogate against direct chemical integration on the same case.</p>
@@ -426,17 +426,117 @@
 </div>
 
 <div class="decision">
-<h3>D7 — Staged validation gates <span class="tag pending">In progress (v0.4 next)</span></h3>
+<h3>D7 — Staged validation gates <span class="tag pending">In progress (v0.5 next)</span></h3>
 <p class="q">How is error kept attributable as complexity accumulates?</p>
 <p>Each stage must pass a quantitative gate before the next physics is added, so any later disagreement has one possible source:</p>
 <table>
 <tr><th>Stage</th><th>Gate</th><th>Status</th></tr>
 <tr><td>Mesh (v0.3)</td><td>checkMesh clean + as-built spacing audit</td><td class="num">✓ passed</td></tr>
-<tr><td>Cold flow (v0.4)</td><td>centerline velocity &amp; profile shape vs. analytical Poiseuille solution</td><td class="num">next</td></tr>
+<tr><td>Cold flow (v0.4)</td><td>centerline velocity &amp; profile shape vs. analytical Poiseuille solution</td><td class="num">✓ passed</td></tr>
 <tr><td>Held flame (v0.5)</td><td>stable flame, S<sub>L</sub> consistent with Cantera 1D</td><td class="num">–</td></tr>
 <tr><td>Flashback (v0.6)</td><td>simulated onset vs. g<sub>crit</sub>(φ) from theory</td><td class="num">–</td></tr>
 <tr><td>Surrogate (v0.7)</td><td>species/T error vs. CVODE ground truth + speedup</td><td class="num">–</td></tr>
 </table>
+<p class="lbl">v0.4 result — cold flow gate passed</p>
+<p>dfLowMachFoam with chemistry off, U<sub>b</sub> = 3 m/s, run 3 flow-through times to steady state (field change &lt; 3×10⁻⁶ of u<sub>max</sub> between writes). Against the exact solution: profile error ≤ 0.04% of u<sub>max</sub>, centreline velocity +0.04%, and — the number the flashback comparison depends on — <strong>wall velocity gradient 5996 s⁻¹ vs. the theoretical 6·U<sub>b</sub>/H = 6000 s⁻¹ (−0.07%), identical on both walls to five digits</strong>. The solver reproduces the exact quantity g that decides flashback onset, on the flashback-resolution mesh.</p>
+<figure>
+<svg viewBox="0 0 690 418" width="100%" style="max-width:760px" role="img" aria-label="Simulated versus analytic velocity profile">
+<rect x="52" y="304.0" width="470" height="72.0" fill="var(--series-1-wash)"/>
+<rect x="52" y="16.0" width="470" height="72.0" fill="var(--series-1-wash)"/>
+<line x1="52.0" y1="16" x2="52.0" y2="376" stroke="var(--baseline)" stroke-width="1"/>
+<text class="tick" x="52.0" y="392" text-anchor="middle">0</text>
+<line x1="149.9" y1="16" x2="149.9" y2="376" stroke="var(--gridline)" stroke-width="1"/>
+<text class="tick" x="149.9" y="392" text-anchor="middle">1</text>
+<line x1="247.8" y1="16" x2="247.8" y2="376" stroke="var(--gridline)" stroke-width="1"/>
+<text class="tick" x="247.8" y="392" text-anchor="middle">2</text>
+<line x1="345.8" y1="16" x2="345.8" y2="376" stroke="var(--gridline)" stroke-width="1"/>
+<text class="tick" x="345.8" y="392" text-anchor="middle">3</text>
+<line x1="443.7" y1="16" x2="443.7" y2="376" stroke="var(--gridline)" stroke-width="1"/>
+<text class="tick" x="443.7" y="392" text-anchor="middle">4</text>
+<line x1="52" y1="376.0" x2="522" y2="376.0" stroke="var(--gridline)" stroke-width="1"/>
+<text class="tick" x="44" y="379.5" text-anchor="end">0</text>
+<line x1="52" y1="304.0" x2="522" y2="304.0" stroke="var(--gridline)" stroke-width="1"/>
+<text class="tick" x="44" y="307.5" text-anchor="end">0.6</text>
+<line x1="52" y1="196.0" x2="522" y2="196.0" stroke="var(--gridline)" stroke-width="1"/>
+<text class="tick" x="44" y="199.5" text-anchor="end">1.5</text>
+<line x1="52" y1="88.0" x2="522" y2="88.0" stroke="var(--gridline)" stroke-width="1"/>
+<text class="tick" x="44" y="91.5" text-anchor="end">2.4</text>
+<line x1="52" y1="16.0" x2="522" y2="16.0" stroke="var(--gridline)" stroke-width="1"/>
+<text class="tick" x="44" y="19.5" text-anchor="end">3</text>
+<text class="axislab" x="287" y="410" text-anchor="middle">u [m/s]</text>
+<text class="axislab" x="14" y="196" text-anchor="middle" transform="rotate(-90 14 196)">y [mm]</text>
+<path d="M52.0 376.0 L57.2 374.9 L67.8 372.7 L79.0 370.4 L90.7 367.9 L103.0 365.3 L115.9 362.4 L129.3 359.4 L143.3 356.3 L158.0 352.9 L173.2 349.3 L188.9 345.4 L205.3 341.4 L222.2 337.0 L239.6 332.4 L257.5 327.5 L275.8 322.3 L294.5 316.7 L313.4 310.8 L332.5 304.5 L351.6 297.8 L370.6 290.7 L389.4 283.1 L407.6 275.1 L425.0 266.5 L441.3 257.4 L456.2 247.7 L469.3 237.4 L480.0 226.5 L487.8 214.8 L492.1 202.4 L492.1 189.6 L487.8 177.2 L480.0 165.5 L469.3 154.6 L456.2 144.3 L441.3 134.6 L425.0 125.5 L407.6 116.9 L389.4 108.9 L370.6 101.3 L351.6 94.2 L332.5 87.5 L313.4 81.2 L294.5 75.3 L275.8 69.7 L257.5 64.5 L239.6 59.6 L222.2 55.0 L205.3 50.6 L188.9 46.6 L173.2 42.7 L158.0 39.1 L143.3 35.7 L129.3 32.6 L115.9 29.6 L103.0 26.7 L90.7 24.1 L79.0 21.6 L67.8 19.3 L57.2 17.1 L52.0 16.0" fill="none" stroke="var(--text-secondary)" stroke-width="1.6"/>
+<circle cx="57.2" cy="374.9" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 1/60 — y = 0.009 mm, u = 0.0533 m/s (analytic 0.0531)</title></circle>
+<circle cx="67.8" cy="372.7" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 2/60 — y = 0.027 mm, u = 0.1618 m/s (analytic 0.1618)</title></circle>
+<circle cx="79.0" cy="370.4" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 3/60 — y = 0.047 mm, u = 0.2759 m/s (analytic 0.2759)</title></circle>
+<circle cx="90.7" cy="367.9" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 4/60 — y = 0.067 mm, u = 0.3955 m/s (analytic 0.3956)</title></circle>
+<circle cx="103.0" cy="365.3" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 5/60 — y = 0.090 mm, u = 0.5209 m/s (analytic 0.5210)</title></circle>
+<circle cx="115.9" cy="362.4" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 6/60 — y = 0.113 mm, u = 0.6522 m/s (analytic 0.6523)</title></circle>
+<circle cx="129.3" cy="359.4" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 7/60 — y = 0.138 mm, u = 0.7894 m/s (analytic 0.7895)</title></circle>
+<circle cx="143.3" cy="356.3" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 8/60 — y = 0.164 mm, u = 0.9326 m/s (analytic 0.9328)</title></circle>
+<circle cx="157.9" cy="352.9" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 9/60 — y = 0.193 mm, u = 1.0818 m/s (analytic 1.0821)</title></circle>
+<circle cx="173.1" cy="349.3" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 10/60 — y = 0.223 mm, u = 1.2370 m/s (analytic 1.2374)</title></circle>
+<circle cx="188.9" cy="345.4" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 11/60 — y = 0.255 mm, u = 1.3982 m/s (analytic 1.3986)</title></circle>
+<circle cx="205.3" cy="341.4" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 12/60 — y = 0.289 mm, u = 1.5652 m/s (analytic 1.5656)</title></circle>
+<circle cx="222.2" cy="337.0" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 13/60 — y = 0.325 mm, u = 1.7378 m/s (analytic 1.7382)</title></circle>
+<circle cx="239.6" cy="332.4" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 14/60 — y = 0.363 mm, u = 1.9156 m/s (analytic 1.9161)</title></circle>
+<circle cx="257.5" cy="327.5" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 15/60 — y = 0.404 mm, u = 2.0983 m/s (analytic 2.0988)</title></circle>
+<circle cx="275.8" cy="322.3" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 16/60 — y = 0.448 mm, u = 2.2852 m/s (analytic 2.2858)</title></circle>
+<circle cx="294.4" cy="316.7" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 17/60 — y = 0.494 mm, u = 2.4758 m/s (analytic 2.4764)</title></circle>
+<circle cx="313.4" cy="310.8" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 18/60 — y = 0.543 mm, u = 2.6691 m/s (analytic 2.6697)</title></circle>
+<circle cx="332.4" cy="304.5" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 19/60 — y = 0.596 mm, u = 2.8641 m/s (analytic 2.8647)</title></circle>
+<circle cx="351.6" cy="297.8" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 20/60 — y = 0.651 mm, u = 3.0595 m/s (analytic 3.0600)</title></circle>
+<circle cx="370.6" cy="290.7" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 21/60 — y = 0.711 mm, u = 3.2537 m/s (analytic 3.2542)</title></circle>
+<circle cx="389.3" cy="283.1" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 22/60 — y = 0.774 mm, u = 3.4449 m/s (analytic 3.4453)</title></circle>
+<circle cx="407.5" cy="275.1" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 23/60 — y = 0.841 mm, u = 3.6308 m/s (analytic 3.6312)</title></circle>
+<circle cx="425.0" cy="266.5" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 24/60 — y = 0.912 mm, u = 3.8089 m/s (analytic 3.8091)</title></circle>
+<circle cx="441.3" cy="257.4" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 25/60 — y = 0.988 mm, u = 3.9760 m/s (analytic 3.9761)</title></circle>
+<circle cx="456.2" cy="247.7" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 26/60 — y = 1.069 mm, u = 4.1285 m/s (analytic 4.1283)</title></circle>
+<circle cx="469.3" cy="237.4" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 27/60 — y = 1.155 mm, u = 4.2621 m/s (analytic 4.2617)</title></circle>
+<circle cx="480.1" cy="226.5" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 28/60 — y = 1.246 mm, u = 4.3720 m/s (analytic 4.3711)</title></circle>
+<circle cx="487.9" cy="214.8" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 29/60 — y = 1.343 mm, u = 4.4522 m/s (analytic 4.4509)</title></circle>
+<circle cx="492.3" cy="202.4" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 30/60 — y = 1.447 mm, u = 4.4962 m/s (analytic 4.4943)</title></circle>
+<circle cx="492.3" cy="189.6" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 31/60 — y = 1.553 mm, u = 4.4962 m/s (analytic 4.4943)</title></circle>
+<circle cx="487.9" cy="177.2" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 32/60 — y = 1.657 mm, u = 4.4522 m/s (analytic 4.4509)</title></circle>
+<circle cx="480.1" cy="165.5" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 33/60 — y = 1.754 mm, u = 4.3720 m/s (analytic 4.3711)</title></circle>
+<circle cx="469.3" cy="154.6" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 34/60 — y = 1.845 mm, u = 4.2621 m/s (analytic 4.2617)</title></circle>
+<circle cx="456.2" cy="144.3" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 35/60 — y = 1.931 mm, u = 4.1285 m/s (analytic 4.1283)</title></circle>
+<circle cx="441.3" cy="134.6" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 36/60 — y = 2.012 mm, u = 3.9760 m/s (analytic 3.9761)</title></circle>
+<circle cx="425.0" cy="125.5" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 37/60 — y = 2.088 mm, u = 3.8089 m/s (analytic 3.8091)</title></circle>
+<circle cx="407.5" cy="116.9" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 38/60 — y = 2.159 mm, u = 3.6308 m/s (analytic 3.6312)</title></circle>
+<circle cx="389.3" cy="108.9" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 39/60 — y = 2.226 mm, u = 3.4449 m/s (analytic 3.4453)</title></circle>
+<circle cx="370.6" cy="101.3" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 40/60 — y = 2.289 mm, u = 3.2537 m/s (analytic 3.2542)</title></circle>
+<circle cx="351.6" cy="94.2" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 41/60 — y = 2.349 mm, u = 3.0595 m/s (analytic 3.0600)</title></circle>
+<circle cx="332.4" cy="87.5" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 42/60 — y = 2.404 mm, u = 2.8641 m/s (analytic 2.8647)</title></circle>
+<circle cx="313.4" cy="81.2" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 43/60 — y = 2.457 mm, u = 2.6691 m/s (analytic 2.6697)</title></circle>
+<circle cx="294.4" cy="75.3" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 44/60 — y = 2.506 mm, u = 2.4758 m/s (analytic 2.4764)</title></circle>
+<circle cx="275.8" cy="69.7" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 45/60 — y = 2.552 mm, u = 2.2852 m/s (analytic 2.2858)</title></circle>
+<circle cx="257.5" cy="64.5" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 46/60 — y = 2.596 mm, u = 2.0983 m/s (analytic 2.0988)</title></circle>
+<circle cx="239.6" cy="59.6" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 47/60 — y = 2.637 mm, u = 1.9156 m/s (analytic 1.9161)</title></circle>
+<circle cx="222.2" cy="55.0" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 48/60 — y = 2.675 mm, u = 1.7378 m/s (analytic 1.7382)</title></circle>
+<circle cx="205.3" cy="50.6" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 49/60 — y = 2.711 mm, u = 1.5652 m/s (analytic 1.5656)</title></circle>
+<circle cx="188.9" cy="46.6" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 50/60 — y = 2.745 mm, u = 1.3982 m/s (analytic 1.3986)</title></circle>
+<circle cx="173.1" cy="42.7" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 51/60 — y = 2.777 mm, u = 1.2370 m/s (analytic 1.2374)</title></circle>
+<circle cx="157.9" cy="39.1" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 52/60 — y = 2.807 mm, u = 1.0818 m/s (analytic 1.0821)</title></circle>
+<circle cx="143.3" cy="35.7" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 53/60 — y = 2.836 mm, u = 0.9326 m/s (analytic 0.9328)</title></circle>
+<circle cx="129.3" cy="32.6" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 54/60 — y = 2.862 mm, u = 0.7894 m/s (analytic 0.7895)</title></circle>
+<circle cx="115.9" cy="29.6" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 55/60 — y = 2.887 mm, u = 0.6522 m/s (analytic 0.6523)</title></circle>
+<circle cx="103.0" cy="26.7" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 56/60 — y = 2.910 mm, u = 0.5209 m/s (analytic 0.5210)</title></circle>
+<circle cx="90.7" cy="24.1" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 57/60 — y = 2.933 mm, u = 0.3955 m/s (analytic 0.3956)</title></circle>
+<circle cx="79.0" cy="21.6" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 58/60 — y = 2.953 mm, u = 0.2759 m/s (analytic 0.2759)</title></circle>
+<circle cx="67.8" cy="19.3" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 59/60 — y = 2.973 mm, u = 0.1618 m/s (analytic 0.1618)</title></circle>
+<circle cx="57.2" cy="17.1" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 60/60 — y = 2.991 mm, u = 0.0533 m/s (analytic 0.0531)</title></circle>
+<circle cx="540" cy="148.0" r="2.6" fill="var(--series-1)"/>
+<text class="anno" x="550" y="152.0">simulated (60 cells)</text>
+<line x1="536" y1="169.6" x2="546" y2="169.6" stroke="var(--text-secondary)" stroke-width="1.6"/>
+<text class="anno" x="550" y="173.6">analytic u(y)</text>
+<text class="anno-strong" x="536" y="214.0">max dev 0.04% u_max</text>
+<text class="anno-strong" x="536" y="316.0">g_wall = 5996 s⁻¹</text>
+<text class="anno" x="536" y="331.0">theory 6·Ub/H = 6000</text>
+<text class="anno" x="536" y="346.0">both walls identical</text>
+</svg>
+<figcaption>Streamwise velocity profile at the outlet column, t = 0.03 s: simulated cell values (one dot per cell, all 60) against the analytical fully-developed solution. Wall-cell dots sit dense near y = 0 and y = 3 mm — the boundary-layer grading at work.</figcaption>
+</figure>
 </div>
 
 <p class="footnote" style="margin-top:40px">Toolchain: DeepFlame v2.0 (OpenFOAM 7 + Cantera + libtorch), built from source. Case files, mesh dictionaries, and this document live in the project repository; the mesh figures above are generated from the actual built mesh's point coordinates.</p>

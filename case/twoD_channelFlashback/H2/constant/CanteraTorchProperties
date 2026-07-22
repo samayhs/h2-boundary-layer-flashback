@@ -15,7 +15,8 @@ FoamFile
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-chemistry            on;
+// off for v0.4 cold-flow validation; switches on at v0.5
+chemistry            off;
 
 CanteraMechanismFile "ES80_H2-7-16.yaml";
 
