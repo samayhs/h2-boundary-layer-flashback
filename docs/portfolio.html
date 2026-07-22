@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>H2 Boundary-Layer Flashback — Modeling Decision Log</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #fcfcfb; --ink: #1a1a19; --ink-2: #52514e; --muted: #898781;
+    --line: #e1e0d9; --accent: #2a78d6; --wash: rgba(42,120,214,0.08);
+    --card: #ffffff; --border: rgba(11,11,11,0.10);
+    --tag-done-bg: #e7f3e7; --tag-done-ink: #006300;
+    --tag-pend-bg: #f4ede0; --tag-pend-ink: #8a6100;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1a1a19; --ink: #f2f1ec; --ink-2: #c3c2b7; --muted: #898781;
+      --line: #2c2c2a; --accent: #3987e5; --wash: rgba(57,135,229,0.12);
+      --card: #222221; --border: rgba(255,255,255,0.10);
+      --tag-done-bg: #1d3320; --tag-done-ink: #7fd07f;
+      --tag-pend-bg: #38301c; --tag-pend-ink: #e0b34d;
+    }
+  }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    line-height: 1.55; font-size: 15.5px;
+  }
+  .page { max-width: 780px; margin: 0 auto; padding: 40px 20px 80px; }
+  h1 { font-size: 26px; line-height: 1.25; margin: 0 0 6px; }
+  .standfirst { color: var(--ink-2); font-size: 16px; margin: 0 0 6px; }
+  .meta { color: var(--muted); font-size: 13px; margin-bottom: 36px; }
+  h2 {
+    font-size: 15px; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--muted); margin: 48px 0 8px; font-weight: 600;
+  }
+  .decision {
+    border: 1px solid var(--border); border-left: 3px solid var(--accent);
+    border-radius: 8px; background: var(--card);
+    padding: 18px 22px; margin: 18px 0;
+  }
+  .decision h3 { font-size: 18px; margin: 0 0 2px; }
+  .decision .q { color: var(--ink-2); font-style: italic; margin: 0 0 12px; font-size: 14.5px; }
+  .tag {
+    display: inline-block; font-size: 11px; font-weight: 600; border-radius: 99px;
+    padding: 2px 9px; vertical-align: middle; margin-left: 8px; letter-spacing: 0.02em;
+  }
+  .tag.done { background: var(--tag-done-bg); color: var(--tag-done-ink); }
+  .tag.pending { background: var(--tag-pend-bg); color: var(--tag-pend-ink); }
+  .lbl { font-weight: 650; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin: 14px 0 2px; }
+  p { margin: 8px 0; }
+  ul { margin: 6px 0; padding-left: 22px; }
+  li { margin: 4px 0; }
+  code {
+    font-family: ui-monospace, Consolas, monospace; font-size: 0.88em;
+    background: var(--wash); border-radius: 4px; padding: 1px 5px;
+  }
+  .formula {
+    font-family: ui-monospace, Consolas, monospace; font-size: 14px;
+    background: var(--wash); border-radius: 6px; padding: 10px 14px; margin: 10px 0;
+  }
+  table { border-collapse: collapse; margin: 10px 0; font-size: 14px; width: 100%; }
+  th, td { text-align: left; padding: 6px 12px 6px 0; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.04em; }
+  td.num { font-variant-numeric: tabular-nums; }
+  figure { margin: 18px 0; overflow-x: auto; }
+  figcaption { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+  .callout {
+    background: var(--wash); border-radius: 8px; padding: 12px 16px; margin: 14px 0;
+    font-size: 14.5px;
+  }
+  .footnote { color: var(--muted); font-size: 13px; }
+  svg text { font-family: inherit; }
+  .tick { font-size: 10.5px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+  .axislab { font-size: 11.5px; fill: var(--ink-2); }
+  .anno { font-size: 11px; fill: var(--ink-2); }
+  .anno-strong { font-size: 11px; font-weight: 600; fill: var(--ink); }
+</style>
+</head>
+<body>
+<div class="page" style="--surface-1: var(--card); --series-1: var(--accent); --series-1-wash: var(--wash); --mesh-line: var(--muted); --text-secondary: var(--ink-2); --text-primary: var(--ink); --gridline: var(--line); --baseline: var(--muted);">
+
+<h1>Modeling Hydrogen Boundary-Layer Flashback</h1>
+<p class="standfirst">A decision log: every modeling choice in this project, with the alternatives it beat and the reasoning that picked it.</p>
+<p class="meta">DeepFlame (OpenFOAM + Cantera + PyTorch) · living document, updated at each project version · last updated at v0.3 (mesh), July 2026</p>
+
+<div class="callout">
+<strong>The problem.</strong> Hydrogen burns roughly an order of magnitude faster than natural gas and diffuses faster than the heat it releases (Lewis number &lt; 1). In a premixed burner this creates a failure mode the industry calls <strong>boundary-layer flashback (BLF)</strong>: the flame propagates <em>upstream</em> through the slow-moving gas hugging the burner wall, into premixing hardware never designed to hold a flame. It is one of the most cited obstacles to converting gas turbines to hydrogen. This project builds a CFD model of BLF onset from scratch, validates it against classical theory, and then benchmarks a neural-network chemistry surrogate against direct chemical integration on the same case.</p>
+</div>
+
+<h2>Framing decisions</h2>
+
+<div class="decision">
+<h3>D1 — Model the mechanism, not the machine <span class="tag done">Decided</span></h3>
+<p class="q">What geometry isolates boundary-layer flashback?</p>
+<p class="lbl">Options</p>
+<ul>
+<li><strong>Swirl combustor sector</strong> — the geometry real turbines use. Realistic, but flashback there mixes three mechanisms (core flow reversal, centerbody autoignition, wall BLF) that cannot be attributed separately, and meshing/validating it is a project in itself.</li>
+<li><strong>Backward-facing step</strong> — the classic "flame holder" teaching geometry, and this project's original plan. But a step stabilizes the flame by <em>recirculation</em>, so upstream propagation conflates shear-layer transport with boundary-layer creep — two mechanisms, one observable.</li>
+<li><strong>Straight 2D channel</strong> — no step, no recirculation. A developing Poiseuille flow with a flame held downstream. The only path upstream is through the wall boundary layer: one mechanism, cleanly observable.</li>
+</ul>
+<p class="lbl">Decision & rationale</p>
+<p>Straight channel. The deciding argument was <strong>attributability</strong>: when the flame moves upstream in this geometry, boundary-layer flashback is the only available explanation. A second, almost equally strong argument: the straight channel has a <em>quantitative</em> validation target (D3) that the backstep lacks — the backstep's best benchmark (Gartling) validates only cold flow, while the channel's validates the flashback physics itself.</p>
+<p class="lbl">Cost accepted</p>
+<p>Real combustors are swirl-stabilized, and swirl adds a distinct failure path (centerbody thermal runaway triggering autoignition) that a channel cannot show. The industry's other response to BLF — micromix designs that avoid it by geometry rather than mitigate it — is also outside this model's scope. Both are stated limitations, not oversights.</p>
+</div>
+
+<div class="decision">
+<h3>D2 — Physics fidelity: laminar, low-Mach, finite-rate chemistry <span class="tag done">Decided</span></h3>
+<p class="q">Which physics must be resolved, and which can be discarded?</p>
+<p class="lbl">Kept</p>
+<ul>
+<li><strong>Finite-rate chemistry, full mechanism</strong> — flashback onset is a competition between chemical heat release and wall heat loss in the quenching layer. A flame-speed correlation or flamelet model would assume the very thing being predicted (D6 explains the surrogate comparison this also enables).</li>
+<li><strong>Per-species (mixture-averaged) diffusion</strong> — H2's sub-unity Lewis number is <em>why</em> hydrogen BLF is severe; unity-Lewis transport would delete the phenomenon's cause. The solver's Cantera transport (<code>"Mix"</code>) provides individual species diffusivities natively; unity-Lewis remains available as a sensitivity study to demonstrate exactly this effect.</li>
+<li><strong>Low-Mach compressible formulation</strong> — flame-driven density ratios (~7×) matter; acoustics don't, at bulk velocities of a few m/s (Ma ≈ 0.01). Solver: <code>dfLowMachFoam</code>.</li>
+</ul>
+<p class="lbl">Discarded</p>
+<ul>
+<li><strong>Turbulence modeling</strong> — none, by construction: the channel is sized (D4) so the operating window stays below Re ≈ 700. Laminar flow is not a simplification here, it is the design point — classical flashback theory (D3) is a laminar boundary-layer theory.</li>
+<li><strong>Radiation, wall conjugate heat transfer</strong> — second-order for a thin atmospheric channel; isothermal walls are the standard idealization the validation theory also assumes.</li>
+</ul>
+</div>
+
+<div class="decision">
+<h3>D3 — Validate against Lewis &amp; von Elbe critical gradient theory <span class="tag done">Decided (target computed at v0.6)</span></h3>
+<p class="q">What known result must the simulation reproduce to be believed?</p>
+<p>Classical flashback theory reduces onset to one comparison at the wall. The flow presents a velocity gradient <em>g</em> = du/dy; the flame can advance only if its speed beats the local flow speed at the closest distance to the wall it can survive — the quenching distance d<sub>q</sub>. That gives a critical gradient:</p>
+<div class="formula">g<sub>crit</sub> = S<sub>L</sub> / d<sub>q</sub> &nbsp;&nbsp;→&nbsp;&nbsp; flashback when du/dy|<sub>wall</sub> &lt; g<sub>crit</sub></div>
+<p>The validation plan: compute S<sub>L</sub>(φ) with Cantera (1D freely-propagating flames), obtain d<sub>q</sub>(φ), tabulate g<sub>crit</sub>(φ) — then check that the CFD's simulated onset (the bulk velocity at which the flame root starts creeping upstream) lands on that curve.</p>
+<p class="lbl">Why this target</p>
+<p>It is the same framework industry uses. Published BLF models from TU Delft and PSI — both built on the critical-gradient concept — were validated on academic rigs and then applied to a commercial combustor (GE Flamesheet). Validating a simplified atmospheric rig against semi-empirical theory before applying conclusions to hardware <em>is</em> the industrial workflow, not an academic shortcut.</p>
+</div>
+
+<h2>Sizing decisions (v0.3)</h2>
+
+<div class="decision">
+<h3>D4 — Channel dimensions derived from the validation target <span class="tag done">Decided &amp; built</span></h3>
+<p class="q">How big is the channel? Not "a reasonable size" — derived from what the experiment must sweep.</p>
+<p>For plane Poiseuille flow the wall gradient is fixed by bulk velocity and channel height alone:</p>
+<div class="formula">g = 6·U<sub>b</sub>/H</div>
+<p>The experiment (v0.6) needs to sweep g <em>across</em> the critical range — literature values for H2/air put g<sub>crit</sub> between roughly 2,000 and 10,000 s⁻¹ over the equivalence ratios of interest — while the flow must stay laminar (D2). Those two constraints pin H:</p>
+<table>
+<tr><th>H</th><th>U<sub>b</sub> for g = 2,000–10,000 s⁻¹</th><th>Re<sub>H</sub> at top of range</th><th>verdict</th></tr>
+<tr><td class="num">10 mm</td><td class="num">3.3 – 16.7 m/s</td><td class="num">≈ 7,900</td><td>turbulent — fails D2</td></tr>
+<tr><td class="num">5 mm</td><td class="num">1.7 – 8.3 m/s</td><td class="num">≈ 1,980</td><td>transitional — marginal</td></tr>
+<tr><td class="num"><strong>3 mm</strong></td><td class="num"><strong>1 – 5 m/s</strong></td><td class="num"><strong>≈ 700</strong></td><td><strong>laminar with margin ✓</strong></td></tr>
+<tr><td class="num">1 mm</td><td class="num">0.3 – 1.7 m/s</td><td class="num">≈ 80</td><td>too near d<sub>q</sub> ≈ 0.6 mm — global quenching risk</td></tr>
+</table>
+<p>H = 3 mm ≈ 5 quenching distances: wide enough that the flame core survives, narrow enough that ordinary velocities reach the critical gradient. Length L = 30 mm (10 H) provides a downstream flame station plus room to watch upstream creep.</p>
+<p class="lbl">Consequence accepted knowingly</p>
+<p>The laminar entrance length at Re 700 is ≈ 0.05·Re·H ≈ <strong>100 mm — longer than the domain</strong>. A uniform inlet would never develop into the Poiseuille profile the theory assumes. Therefore the inlet boundary condition must <em>prescribe</em> the fully-developed parabolic profile analytically. This is a deliberate trade — a 100 mm+ development section would triple the mesh for zero physical insight.</p>
+<p class="footnote">Design-basis numbers (S<sub>L</sub> ≈ 2 m/s, d<sub>q</sub> ≈ 0.6 mm, ν ≈ 2.1×10⁻⁵ m²/s) are literature estimates used for sizing only; the project's own Cantera sweep supersedes them for all validation claims.</p>
+</div>
+
+<div class="decision">
+<h3>D5 — Mesh resolution from the two physical length scales <span class="tag done">Decided, built &amp; verified</span></h3>
+<p class="q">Where does resolution matter, and how much is enough?</p>
+<p>Two scales govern this problem, and they set the two mesh directions independently:</p>
+<ul>
+<li><strong>Streamwise — the flame thickness</strong> (δ<sub>f</sub> ≈ 0.35 mm for stoichiometric H2/air): Δx = 50 µm uniform gives ~7 cells across the thinnest expected flame. Uniform, not graded, because during flashback the flame root <em>travels the full channel length</em> — there is no privileged station to cluster on.</li>
+<li><strong>Wall-normal — the quenching layer</strong> (d<sub>q</sub> ≈ 0.6 mm): flashback is decided inside this layer, so it gets the resolution. Symmetric two-sided geometric grading, first cell 17.76 µm at each wall expanding ×6 to 106.6 µm at the centre — 18 cells inside the quenching layer, where the creep-vs-quench competition happens.</li>
+</ul>
+<figure>
+<svg viewBox="0 0 840 732" width="100%" style="max-width:920px" role="img" aria-label="Inlet region zoom showing wall-normal grading">
+<rect x="50" y="542" width="660" height="132" fill="var(--series-1-wash)"/>
+<rect x="50" y="14" width="660" height="132" fill="var(--series-1-wash)"/>
+<g stroke="var(--mesh-line)" stroke-width="0.6" opacity="0.6">
+<line x1="50" y1="674" x2="710" y2="674"/>
+<line x1="50" y1="670.09" x2="710" y2="670.09"/>
+<line x1="50" y1="665.94" x2="710" y2="665.94"/>
+<line x1="50" y1="661.51" x2="710" y2="661.51"/>
+<line x1="50" y1="656.81" x2="710" y2="656.81"/>
+<line x1="50" y1="651.81" x2="710" y2="651.81"/>
+<line x1="50" y1="646.49" x2="710" y2="646.49"/>
+<line x1="50" y1="640.82" x2="710" y2="640.82"/>
+<line x1="50" y1="634.8" x2="710" y2="634.8"/>
+<line x1="50" y1="628.4" x2="710" y2="628.4"/>
+<line x1="50" y1="621.58" x2="710" y2="621.58"/>
+<line x1="50" y1="614.34" x2="710" y2="614.34"/>
+<line x1="50" y1="606.62" x2="710" y2="606.62"/>
+<line x1="50" y1="598.42" x2="710" y2="598.42"/>
+<line x1="50" y1="589.7" x2="710" y2="589.7"/>
+<line x1="50" y1="580.42" x2="710" y2="580.42"/>
+<line x1="50" y1="570.55" x2="710" y2="570.55"/>
+<line x1="50" y1="560.05" x2="710" y2="560.05"/>
+<line x1="50" y1="548.88" x2="710" y2="548.88"/>
+<line x1="50" y1="536.99" x2="710" y2="536.99"/>
+<line x1="50" y1="524.35" x2="710" y2="524.35"/>
+<line x1="50" y1="510.91" x2="710" y2="510.91"/>
+<line x1="50" y1="496.61" x2="710" y2="496.61"/>
+<line x1="50" y1="481.39" x2="710" y2="481.39"/>
+<line x1="50" y1="465.21" x2="710" y2="465.21"/>
+<line x1="50" y1="448" x2="710" y2="448"/>
+<line x1="50" y1="429.68" x2="710" y2="429.68"/>
+<line x1="50" y1="410.21" x2="710" y2="410.21"/>
+<line x1="50" y1="389.49" x2="710" y2="389.49"/>
+<line x1="50" y1="367.45" x2="710" y2="367.45"/>
+<line x1="50" y1="344" x2="710" y2="344"/>
+<line x1="50" y1="320.55" x2="710" y2="320.55"/>
+<line x1="50" y1="298.51" x2="710" y2="298.51"/>
+<line x1="50" y1="277.79" x2="710" y2="277.79"/>
+<line x1="50" y1="258.32" x2="710" y2="258.32"/>
+<line x1="50" y1="240" x2="710" y2="240"/>
+<line x1="50" y1="222.79" x2="710" y2="222.79"/>
+<line x1="50" y1="206.61" x2="710" y2="206.61"/>
+<line x1="50" y1="191.39" x2="710" y2="191.39"/>
+<line x1="50" y1="177.09" x2="710" y2="177.09"/>
+<line x1="50" y1="163.65" x2="710" y2="163.65"/>
+<line x1="50" y1="151.01" x2="710" y2="151.01"/>
+<line x1="50" y1="139.12" x2="710" y2="139.12"/>
+<line x1="50" y1="127.95" x2="710" y2="127.95"/>
+<line x1="50" y1="117.45" x2="710" y2="117.45"/>
+<line x1="50" y1="107.58" x2="710" y2="107.58"/>
+<line x1="50" y1="98.3" x2="710" y2="98.3"/>
+<line x1="50" y1="89.58" x2="710" y2="89.58"/>
+<line x1="50" y1="81.38" x2="710" y2="81.38"/>
+<line x1="50" y1="73.66" x2="710" y2="73.66"/>
+<line x1="50" y1="66.42" x2="710" y2="66.42"/>
+<line x1="50" y1="59.6" x2="710" y2="59.6"/>
+<line x1="50" y1="53.2" x2="710" y2="53.2"/>
+<line x1="50" y1="47.18" x2="710" y2="47.18"/>
+<line x1="50" y1="41.51" x2="710" y2="41.51"/>
+<line x1="50" y1="36.19" x2="710" y2="36.19"/>
+<line x1="50" y1="31.19" x2="710" y2="31.19"/>
+<line x1="50" y1="26.49" x2="710" y2="26.49"/>
+<line x1="50" y1="22.06" x2="710" y2="22.06"/>
+<line x1="50" y1="17.91" x2="710" y2="17.91"/>
+<line x1="50" y1="14" x2="710" y2="14"/>
+</g>
+<g stroke="var(--mesh-line)" stroke-width="0.6" opacity="0.35">
+<line x1="50" y1="674" x2="50" y2="14"/>
+<line x1="61" y1="674" x2="61" y2="14"/>
+<line x1="72" y1="674" x2="72" y2="14"/>
+<line x1="83" y1="674" x2="83" y2="14"/>
+<line x1="94" y1="674" x2="94" y2="14"/>
+<line x1="105" y1="674" x2="105" y2="14"/>
+<line x1="116" y1="674" x2="116" y2="14"/>
+<line x1="127" y1="674" x2="127" y2="14"/>
+<line x1="138" y1="674" x2="138" y2="14"/>
+<line x1="149" y1="674" x2="149" y2="14"/>
+<line x1="160" y1="674" x2="160" y2="14"/>
+<line x1="171" y1="674" x2="171" y2="14"/>
+<line x1="182" y1="674" x2="182" y2="14"/>
+<line x1="193" y1="674" x2="193" y2="14"/>
+<line x1="204" y1="674" x2="204" y2="14"/>
+<line x1="215" y1="674" x2="215" y2="14"/>
+<line x1="226" y1="674" x2="226" y2="14"/>
+<line x1="237" y1="674" x2="237" y2="14"/>
+<line x1="248" y1="674" x2="248" y2="14"/>
+<line x1="259" y1="674" x2="259" y2="14"/>
+<line x1="270" y1="674" x2="270" y2="14"/>
+<line x1="281" y1="674" x2="281" y2="14"/>
+<line x1="292" y1="674" x2="292" y2="14"/>
+<line x1="303" y1="674" x2="303" y2="14"/>
+<line x1="314" y1="674" x2="314" y2="14"/>
+<line x1="325" y1="674" x2="325" y2="14"/>
+<line x1="336" y1="674" x2="336" y2="14"/>
+<line x1="347" y1="674" x2="347" y2="14"/>
+<line x1="358" y1="674" x2="358" y2="14"/>
+<line x1="369" y1="674" x2="369" y2="14"/>
+<line x1="380" y1="674" x2="380" y2="14"/>
+<line x1="391" y1="674" x2="391" y2="14"/>
+<line x1="402" y1="674" x2="402" y2="14"/>
+<line x1="413" y1="674" x2="413" y2="14"/>
+<line x1="424" y1="674" x2="424" y2="14"/>
+<line x1="435" y1="674" x2="435" y2="14"/>
+<line x1="446" y1="674" x2="446" y2="14"/>
+<line x1="457" y1="674" x2="457" y2="14"/>
+<line x1="468" y1="674" x2="468" y2="14"/>
+<line x1="479" y1="674" x2="479" y2="14"/>
+<line x1="490" y1="674" x2="490" y2="14"/>
+<line x1="501" y1="674" x2="501" y2="14"/>
+<line x1="512" y1="674" x2="512" y2="14"/>
+<line x1="523" y1="674" x2="523" y2="14"/>
+<line x1="534" y1="674" x2="534" y2="14"/>
+<line x1="545" y1="674" x2="545" y2="14"/>
+<line x1="556" y1="674" x2="556" y2="14"/>
+<line x1="567" y1="674" x2="567" y2="14"/>
+<line x1="578" y1="674" x2="578" y2="14"/>
+<line x1="589" y1="674" x2="589" y2="14"/>
+<line x1="600" y1="674" x2="600" y2="14"/>
+<line x1="611" y1="674" x2="611" y2="14"/>
+<line x1="622" y1="674" x2="622" y2="14"/>
+<line x1="633" y1="674" x2="633" y2="14"/>
+<line x1="644" y1="674" x2="644" y2="14"/>
+<line x1="655" y1="674" x2="655" y2="14"/>
+<line x1="666" y1="674" x2="666" y2="14"/>
+<line x1="677" y1="674" x2="677" y2="14"/>
+<line x1="688" y1="674" x2="688" y2="14"/>
+<line x1="699" y1="674" x2="699" y2="14"/>
+<line x1="710" y1="674" x2="710" y2="14"/>
+</g>
+<line x1="50" y1="674" x2="710" y2="674" stroke="var(--text-secondary)" stroke-width="2"/>
+<line x1="50" y1="14" x2="710" y2="14" stroke="var(--text-secondary)" stroke-width="2"/>
+<line x1="720" y1="542" x2="720" y2="674" stroke="var(--series-1)" stroke-width="2"/>
+<line x1="716" y1="674" x2="724" y2="674" stroke="var(--series-1)" stroke-width="2"/>
+<line x1="716" y1="542" x2="724" y2="542" stroke="var(--series-1)" stroke-width="2"/>
+<line x1="720" y1="14" x2="720" y2="146" stroke="var(--series-1)" stroke-width="2"/>
+<line x1="716" y1="146" x2="724" y2="146" stroke="var(--series-1)" stroke-width="2"/>
+<line x1="716" y1="14" x2="724" y2="14" stroke="var(--series-1)" stroke-width="2"/>
+<text class="anno-strong" x="730" y="612">d_q ≈ 0.6 mm</text>
+<text class="anno" x="730" y="626">18 cells</text>
+<text class="anno-strong" x="730" y="84">d_q ≈ 0.6 mm</text>
+<text class="anno" x="730" y="98">18 cells</text>
+<text class="anno" x="730" y="348">centre Δy</text>
+<text class="anno-strong" x="730" y="362">106.6 µm</text>
+<text class="anno" x="380" y="706" text-anchor="middle">first cell Δy = 17.76 µm · Δx = 50 µm</text>
+<text class="tick" x="50" y="690" text-anchor="middle">0</text>
+<text class="tick" x="270" y="690" text-anchor="middle">1</text>
+<text class="tick" x="490" y="690" text-anchor="middle">2</text>
+<text class="tick" x="710" y="690" text-anchor="middle">3</text>
+<text class="axislab" x="380" y="724" text-anchor="middle">x [mm]</text>
+<text class="tick" x="44" y="677.5" text-anchor="end">0</text>
+<text class="tick" x="44" y="545.5" text-anchor="end">0.6</text>
+<text class="tick" x="44" y="347.5" text-anchor="end">1.5</text>
+<text class="tick" x="44" y="149.5" text-anchor="end">2.4</text>
+<text class="tick" x="44" y="17.5" text-anchor="end">3</text>
+<text class="axislab" x="10" y="348">y</text>
+</svg>
+<figcaption>Inlet region (x = 0–3 mm) of the as-built mesh at 1:1 scale, every cell drawn. Shaded bands: the ~0.6 mm quenching layer. Coordinates read back from the generated polyMesh, not from the input dictionary.</figcaption>
+</figure>
+<figure>
+<svg viewBox="0 0 928 276" width="100%" role="img" aria-label="Wall-normal cell spacing profile">
+<rect x="52" y="16" width="172" height="220" fill="var(--series-1-wash)"/>
+<rect x="740" y="16" width="172" height="220" fill="var(--series-1-wash)"/>
+<line x1="52" y1="236" x2="912" y2="236" stroke="var(--baseline)" stroke-width="1"/>
+<text class="tick" x="44" y="239.5" text-anchor="end">0</text>
+<line x1="52" y1="181" x2="912" y2="181" stroke="var(--gridline)" stroke-width="1"/>
+<text class="tick" x="44" y="184.5" text-anchor="end">30</text>
+<line x1="52" y1="126" x2="912" y2="126" stroke="var(--gridline)" stroke-width="1"/>
+<text class="tick" x="44" y="129.5" text-anchor="end">60</text>
+<line x1="52" y1="71" x2="912" y2="71" stroke="var(--gridline)" stroke-width="1"/>
+<text class="tick" x="44" y="74.5" text-anchor="end">90</text>
+<line x1="52" y1="16" x2="912" y2="16" stroke="var(--gridline)" stroke-width="1"/>
+<text class="tick" x="44" y="19.5" text-anchor="end">120</text>
+<text class="tick" x="52" y="252" text-anchor="middle">0.0</text>
+<text class="tick" x="195.33" y="252" text-anchor="middle">0.5</text>
+<text class="tick" x="338.67" y="252" text-anchor="middle">1.0</text>
+<text class="tick" x="482" y="252" text-anchor="middle">1.5</text>
+<text class="tick" x="625.33" y="252" text-anchor="middle">2.0</text>
+<text class="tick" x="768.67" y="252" text-anchor="middle">2.5</text>
+<text class="tick" x="912" y="252" text-anchor="middle">3.0</text>
+<text class="axislab" x="482" y="270" text-anchor="middle">y — wall-normal position [mm]</text>
+<text class="axislab" x="14" y="126" text-anchor="middle" transform="rotate(-90 14 126)">Δy [µm]</text>
+<path d="M54.5 203.4 L59.8 201.4 L65.4 199.2 L71.3 196.8 L77.7 194.3 L84.4 191.7 L91.5 188.8 L99.2 185.8 L107.2 182.6 L115.9 179.2 L125.0 175.6 L134.8 171.7 L145.1 167.7 L156.2 163.3 L167.9 158.7 L180.4 153.7 L193.6 148.5 L207.8 142.9 L222.8 137.0 L238.8 130.7 L255.8 124.0 L273.8 116.8 L293.1 109.2 L313.5 101.1 L335.3 92.5 L358.4 83.4 L383.0 73.7 L409.2 63.3 L437.1 52.3 L466.7 40.6 L497.3 40.6 L526.9 52.3 L554.8 63.3 L581.0 73.7 L605.6 83.4 L628.7 92.5 L650.5 101.1 L670.9 109.2 L690.2 116.8 L708.2 124.0 L725.2 130.7 L741.2 137.0 L756.2 142.9 L770.4 148.5 L783.6 153.7 L796.1 158.7 L807.8 163.3 L818.9 167.7 L829.2 171.7 L839.0 175.6 L848.1 179.2 L856.8 182.6 L864.8 185.8 L872.5 188.8 L879.6 191.7 L886.3 194.3 L892.7 196.8 L898.6 199.2 L904.2 201.4 L909.5 203.4" fill="none" stroke="var(--series-1)" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="54.5" cy="203.4" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 1/60 — y = 0.009 mm, Δy = 17.76 µm</title></circle>
+<circle cx="59.8" cy="201.4" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 2/60 — y = 0.027 mm, Δy = 18.89 µm</title></circle>
+<circle cx="65.4" cy="199.2" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 3/60 — y = 0.047 mm, Δy = 20.10 µm</title></circle>
+<circle cx="71.3" cy="196.8" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 4/60 — y = 0.067 mm, Δy = 21.38 µm</title></circle>
+<circle cx="77.7" cy="194.3" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 5/60 — y = 0.090 mm, Δy = 22.74 µm</title></circle>
+<circle cx="84.4" cy="191.7" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 6/60 — y = 0.113 mm, Δy = 24.19 µm</title></circle>
+<circle cx="91.5" cy="188.8" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 7/60 — y = 0.138 mm, Δy = 25.73 µm</title></circle>
+<circle cx="99.2" cy="185.8" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 8/60 — y = 0.164 mm, Δy = 27.37 µm</title></circle>
+<circle cx="107.2" cy="182.6" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 9/60 — y = 0.193 mm, Δy = 29.12 µm</title></circle>
+<circle cx="115.9" cy="179.2" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 10/60 — y = 0.223 mm, Δy = 30.97 µm</title></circle>
+<circle cx="125.0" cy="175.6" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 11/60 — y = 0.255 mm, Δy = 32.95 µm</title></circle>
+<circle cx="134.8" cy="171.7" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 12/60 — y = 0.289 mm, Δy = 35.05 µm</title></circle>
+<circle cx="145.1" cy="167.7" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 13/60 — y = 0.325 mm, Δy = 37.28 µm</title></circle>
+<circle cx="156.2" cy="163.3" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 14/60 — y = 0.363 mm, Δy = 39.66 µm</title></circle>
+<circle cx="167.9" cy="158.7" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 15/60 — y = 0.404 mm, Δy = 42.18 µm</title></circle>
+<circle cx="180.4" cy="153.7" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 16/60 — y = 0.448 mm, Δy = 44.87 µm</title></circle>
+<circle cx="193.6" cy="148.5" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 17/60 — y = 0.494 mm, Δy = 47.73 µm</title></circle>
+<circle cx="207.8" cy="142.9" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 18/60 — y = 0.543 mm, Δy = 50.77 µm</title></circle>
+<circle cx="222.8" cy="137.0" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 19/60 — y = 0.596 mm, Δy = 54.01 µm</title></circle>
+<circle cx="238.8" cy="130.7" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 20/60 — y = 0.651 mm, Δy = 57.45 µm</title></circle>
+<circle cx="255.8" cy="124.0" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 21/60 — y = 0.711 mm, Δy = 61.11 µm</title></circle>
+<circle cx="273.8" cy="116.8" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 22/60 — y = 0.774 mm, Δy = 65.01 µm</title></circle>
+<circle cx="293.1" cy="109.2" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 23/60 — y = 0.841 mm, Δy = 69.15 µm</title></circle>
+<circle cx="313.5" cy="101.1" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 24/60 — y = 0.912 mm, Δy = 73.56 µm</title></circle>
+<circle cx="335.3" cy="92.5" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 25/60 — y = 0.988 mm, Δy = 78.25 µm</title></circle>
+<circle cx="358.4" cy="83.4" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 26/60 — y = 1.069 mm, Δy = 83.23 µm</title></circle>
+<circle cx="383.0" cy="73.7" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 27/60 — y = 1.155 mm, Δy = 88.54 µm</title></circle>
+<circle cx="409.2" cy="63.3" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 28/60 — y = 1.246 mm, Δy = 94.18 µm</title></circle>
+<circle cx="437.1" cy="52.3" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 29/60 — y = 1.343 mm, Δy = 100.18 µm</title></circle>
+<circle cx="466.7" cy="40.6" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 30/60 — y = 1.447 mm, Δy = 106.57 µm</title></circle>
+<circle cx="497.3" cy="40.6" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 31/60 — y = 1.553 mm, Δy = 106.57 µm</title></circle>
+<circle cx="526.9" cy="52.3" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 32/60 — y = 1.657 mm, Δy = 100.18 µm</title></circle>
+<circle cx="554.8" cy="63.3" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 33/60 — y = 1.754 mm, Δy = 94.18 µm</title></circle>
+<circle cx="581.0" cy="73.7" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 34/60 — y = 1.845 mm, Δy = 88.54 µm</title></circle>
+<circle cx="605.6" cy="83.4" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 35/60 — y = 1.931 mm, Δy = 83.23 µm</title></circle>
+<circle cx="628.7" cy="92.5" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 36/60 — y = 2.012 mm, Δy = 78.25 µm</title></circle>
+<circle cx="650.5" cy="101.1" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 37/60 — y = 2.088 mm, Δy = 73.56 µm</title></circle>
+<circle cx="670.9" cy="109.2" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 38/60 — y = 2.159 mm, Δy = 69.15 µm</title></circle>
+<circle cx="690.2" cy="116.8" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 39/60 — y = 2.226 mm, Δy = 65.01 µm</title></circle>
+<circle cx="708.2" cy="124.0" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 40/60 — y = 2.289 mm, Δy = 61.11 µm</title></circle>
+<circle cx="725.2" cy="130.7" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 41/60 — y = 2.349 mm, Δy = 57.45 µm</title></circle>
+<circle cx="741.2" cy="137.0" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 42/60 — y = 2.404 mm, Δy = 54.01 µm</title></circle>
+<circle cx="756.2" cy="142.9" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 43/60 — y = 2.457 mm, Δy = 50.77 µm</title></circle>
+<circle cx="770.4" cy="148.5" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 44/60 — y = 2.506 mm, Δy = 47.73 µm</title></circle>
+<circle cx="783.6" cy="153.7" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 45/60 — y = 2.552 mm, Δy = 44.87 µm</title></circle>
+<circle cx="796.1" cy="158.7" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 46/60 — y = 2.596 mm, Δy = 42.18 µm</title></circle>
+<circle cx="807.8" cy="163.3" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 47/60 — y = 2.637 mm, Δy = 39.66 µm</title></circle>
+<circle cx="818.9" cy="167.7" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 48/60 — y = 2.675 mm, Δy = 37.28 µm</title></circle>
+<circle cx="829.2" cy="171.7" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 49/60 — y = 2.711 mm, Δy = 35.05 µm</title></circle>
+<circle cx="839.0" cy="175.6" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 50/60 — y = 2.745 mm, Δy = 32.95 µm</title></circle>
+<circle cx="848.1" cy="179.2" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 51/60 — y = 2.777 mm, Δy = 30.97 µm</title></circle>
+<circle cx="856.8" cy="182.6" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 52/60 — y = 2.807 mm, Δy = 29.12 µm</title></circle>
+<circle cx="864.8" cy="185.8" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 53/60 — y = 2.836 mm, Δy = 27.37 µm</title></circle>
+<circle cx="872.5" cy="188.8" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 54/60 — y = 2.862 mm, Δy = 25.73 µm</title></circle>
+<circle cx="879.6" cy="191.7" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 55/60 — y = 2.887 mm, Δy = 24.19 µm</title></circle>
+<circle cx="886.3" cy="194.3" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 56/60 — y = 2.910 mm, Δy = 22.74 µm</title></circle>
+<circle cx="892.7" cy="196.8" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 57/60 — y = 2.933 mm, Δy = 21.38 µm</title></circle>
+<circle cx="898.6" cy="199.2" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 58/60 — y = 2.953 mm, Δy = 20.10 µm</title></circle>
+<circle cx="904.2" cy="201.4" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 59/60 — y = 2.973 mm, Δy = 18.89 µm</title></circle>
+<circle cx="909.5" cy="203.4" r="2.6" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="1"><title>cell 60/60 — y = 2.991 mm, Δy = 17.76 µm</title></circle>
+<text class="anno-strong" x="80.67" y="122.33">17.8 µm at wall</text>
+<line x1="77.8" y1="133.33" x2="60.03" y2="195.67" stroke="var(--text-secondary)" stroke-width="1" opacity="0.6"/>
+<text class="anno-strong" x="482" y="28.62" text-anchor="middle">106.6 µm at centre</text>
+<text class="anno" x="138" y="30" text-anchor="middle">quenching layer</text>
+<text class="anno" x="826" y="30" text-anchor="middle">quenching layer</text>
+</svg>
+<figcaption>Wall-normal spacing profile Δy(y), one point per cell: geometric expansion at ratio ≈ 1.064/cell, mirrored at mid-channel.</figcaption>
+</figure>
+<p class="lbl">Verification</p>
+<p>The grid was verified as-built, not assumed: <code>checkMesh -allTopology -allGeometry</code> passes (non-orthogonality 0, skewness ~10⁻¹³, max aspect ratio 2.82 — the mesh is exactly rectilinear), and a direct audit of the generated point coordinates confirms every design spacing to the micron. 36,000 cells total — small enough to iterate quickly, resolved where the physics lives.</p>
+</div>
+
+<h2>Decisions ahead</h2>
+
+<div class="decision">
+<h3>D6 — Chemistry: direct integration now, neural surrogate later <span class="tag pending">Pending (v0.5 / v0.7)</span></h3>
+<p class="q">How is chemistry computed — and what is the surrogate benchmarked against?</p>
+<p>Baseline chemistry is per-cell direct integration of a validated H2/O2 mechanism (Cantera CVODE). Candidate mechanisms: Burke et al. 2012 (9 species / 23 reactions, the community default) vs. Li et al. 2004 (shipped with the toolchain); the choice will be recorded here with its reasoning at v0.5. That baseline then becomes ground truth for the project's second act: swapping in a neural-network chemistry surrogate (trained with the toolchain's native DFODE-kit) and benchmarking species/temperature error and wall-clock speedup on identical cases.</p>
+</div>
+
+<div class="decision">
+<h3>D7 — Staged validation gates <span class="tag pending">In progress (v0.4 next)</span></h3>
+<p class="q">How is error kept attributable as complexity accumulates?</p>
+<p>Each stage must pass a quantitative gate before the next physics is added, so any later disagreement has one possible source:</p>
+<table>
+<tr><th>Stage</th><th>Gate</th><th>Status</th></tr>
+<tr><td>Mesh (v0.3)</td><td>checkMesh clean + as-built spacing audit</td><td class="num">✓ passed</td></tr>
+<tr><td>Cold flow (v0.4)</td><td>centerline velocity &amp; profile shape vs. analytical Poiseuille solution</td><td class="num">next</td></tr>
+<tr><td>Held flame (v0.5)</td><td>stable flame, S<sub>L</sub> consistent with Cantera 1D</td><td class="num">–</td></tr>
+<tr><td>Flashback (v0.6)</td><td>simulated onset vs. g<sub>crit</sub>(φ) from theory</td><td class="num">–</td></tr>
+<tr><td>Surrogate (v0.7)</td><td>species/T error vs. CVODE ground truth + speedup</td><td class="num">–</td></tr>
+</table>
+</div>
+
+<p class="footnote" style="margin-top:40px">Toolchain: DeepFlame v2.0 (OpenFOAM 7 + Cantera + libtorch), built from source. Case files, mesh dictionaries, and this document live in the project repository; the mesh figures above are generated from the actual built mesh's point coordinates.</p>
+
+</div>
+</body>
+</html>
