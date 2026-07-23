@@ -5,6 +5,39 @@ record. Newest entries at the top.
 
 ---
 
+## 2026-07-23 — v0.6a prediction FALSIFIED; experiment redesigned (v0.6b)
+
+The pre-registered prediction (commit 7a76150: onset bracket
+[6000, 8000] 1/s, Ub=4 marginal, Ub=5,6 hold) was wrong in an
+instructive way: ALL of Ub={4,5,6} crept upstream, and FASTER with
+increasing Ub (-1.96, -2.41, -2.90 m/s vs -1.91 at Ub=3). Rising creep
+speed with rising wall gradient is backwards from L&vE onset behaviour,
+so a different mechanism dominates.
+
+**Mechanism identified and quantitatively confirmed:** confined-channel
+flame-area amplification. The tilted front's consumption scales with its
+arc length; faster flow tilts it longer; a global kinematic balance
+(Ub + U_f)·H = S_L_eff·L_arc closes to 3-10 % across all four cases
+(L_arc measured from the T=1500 K interface, S_L_eff = 2.5734 the
+validated in-solver value). Full-width ignition INSIDE a confined
+channel therefore measures area-amplified flashback — not the
+rim-anchored near-wall competition that the L&vE g_crit describes.
+Classical g_crit experiments hold the flame at an open port with the
+burnt side venting; onset concerns only the boundary-layer edge.
+
+**Redesign (v0.6b):** ignition slab moved flush against the outlet
+(x = 27.5-30 mm). Products vent through the waveTransmissive outlet,
+the front washes against the exit and can only re-enter through the
+wall boundary layer — the rim-stabilized configuration the theory is
+about. Sweep relaunched at Ub = {2, 3, 4, 5} (g = 4000-10000 1/s).
+
+Portfolio note: v0.6a is not a wasted result — the area-amplification
+closure is a genuine quantitative validation of a different (and
+practically relevant: ducted/confined flashback) mechanism, and the
+falsified pre-registration demonstrates the discipline working.
+
+---
+
 ## 2026-07-22 — g_crit length scale corrected by the v0.5 simulation
 
 The pre-run flashback estimate used g_crit = S_L/d_q with d_q = the

@@ -84,6 +84,22 @@ wash out; onset bracket [6000, 8000] 1/s.** Cross-check: at Ub = 4 the
 local flow speed at y = d_p is u(0.325 mm) = 2.32 m/s = Cantera S_L
 almost exactly — the L&vE tangency condition sits right at Ub ~ 4.
 
+**OUTCOME (2026-07-23): FALSIFIED.** All three cases crept upstream,
+faster with increasing Ub: U_f = {-1.96, -2.41, -2.90} m/s at
+g = {8000, 10000, 12000} (vs -1.91 at 6000). Not L&vE physics —
+confined-channel flame-area amplification, confirmed by kinematic
+closure (Ub + U_f)·H = S_L_eff·L_arc to 3-10 % in all four cases:
+
+| Ub | U_f (m/s) | L_arc (mm) | L_needed (mm) | ratio |
+|----|-----------|------------|----------------|-------|
+| 3 | -1.91 | 6.28 | 5.72 | 1.10 |
+| 4 | -1.96 | 7.29 | 6.95 | 1.05 |
+| 5 | -2.41 | 8.94 | 8.64 | 1.03 |
+| 6 | -2.90 | 10.81 | 10.37 | 1.04 |
+
+The L&vE onset test requires the rim-anchored configuration → v0.6b
+(outlet-flush ignition, Ub = 2-5), running as of this commit.
+
 **CORRECTED 2026-07-22 (after the v0.5 run contradicted the first
 estimate):** the naive g_crit(1.0) = S_L/d_q ~ 3900 1/s using the
 parallel-plate quenching distance (d_q ~ 0.6 mm) predicted no flashback
