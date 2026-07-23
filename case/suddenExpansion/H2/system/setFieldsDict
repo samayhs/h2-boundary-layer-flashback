@@ -1,0 +1,46 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  7
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      setFieldsDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Ignition: a slab of complete-combustion products at the adiabatic flame
+// temperature (Cantera/H2_Li at phi=1: T_ad = 2381 K), placed at
+// x = 24-27 mm -- downstream, clear of the outlet BC. The default values
+// restate the ambient premixture (no-op outside the slab).
+
+defaultFieldValues
+(
+    volScalarFieldValue T    300
+    volScalarFieldValue H2   0.02852
+    volScalarFieldValue O2   0.22635
+    volScalarFieldValue H2O  0
+);
+
+regions
+(
+    boxToCell
+    {
+        box (0.024 0 -1) (0.027 0.003 1);
+        fieldValues
+        (
+            volScalarFieldValue T    2380
+            volScalarFieldValue H2   0
+            volScalarFieldValue O2   0
+            volScalarFieldValue H2O  0.25487
+        );
+    }
+);
+
+// ************************************************************************* //

@@ -5,6 +5,46 @@ record. Newest entries at the top.
 
 ---
 
+## 2026-07-23 — RETROSPECTIVE: why the geometry mismatch wasn't caught at framing
+
+The v0.6 finding (straight premixed channel can't isolate L&vE onset) was
+a FRAMING-level error made at D1, catchable before any code — not a
+meshing or numerics bug. Recording it explicitly so the process gap is
+part of the record, not just the physics.
+
+**What was missed:** L&vE g_crit assumes a RIM-ANCHORED flame (held at a
+burner port, products venting, only a near-wall tongue free to advance).
+The straight premixed channel has no anchor, so a surviving flame spans
+the full height and area-amplifies. The physical-parameter checks against
+the theory (S_L, quenching distance, cold walls, preferential diffusion)
+were all done carefully — but the CONFIGURATION/boundary-condition
+assumptions of the validation experiment were never checked against our
+setup. Verified the keywords, missed the configuration.
+
+**Why it survived to v0.6:** every earlier gate passed on its own terms
+(mesh OK, cold flow = Poiseuille, S_L = Cantera) — none tested
+geometry-against-theory-configuration, which is invisible until the
+flashback experiment actually runs. Additionally, at v0.5 there was a
+weak early signal (baseline flashed back when predicted not to) that was
+rationalized by correcting the g_crit ESTIMATE instead of questioning the
+configuration; the unambiguous tell (creep speeding up with gradient)
+needed the v0.6 sweep to see.
+
+**Process fix adopted going forward:** for every validation target, add a
+framing-stage check that the experimental CONFIGURATION (anchoring,
+boundary conditions, what is held vs free) matches what the theory
+assumes — not just the physical parameters. One sentence at v0.0 ("L&vE
+assumes a rim-anchored flame; our channel has none") would have caught
+this before any mesh was built.
+
+**Decision:** redirect to a rim-anchored SUDDEN-EXPANSION geometry
+(v0.3-redux). All prior results are RETAINED — the confined-channel
+area-amplification model (8 runs) stands as a completed, valid finding in
+its own right; the new geometry is additive (new case dir
+case/suddenExpansion/, new docs), not a replacement.
+
+---
+
 ## 2026-07-23 — v0.6a prediction FALSIFIED; experiment redesigned (v0.6b)
 
 The pre-registered prediction (commit 7a76150: onset bracket

@@ -1,0 +1,60 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  7
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volVectorField;
+    location    "0";
+    object      U;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 1 -1 0 0 0 0];
+
+internalField   uniform (3 0 0);
+
+boundaryField
+{
+    // Fully-developed plane Poiseuille profile over the 3 mm approach
+    // channel, which spans y in [1.5, 4.5] mm (centred at y = 3 mm):
+    //   u(y) = u_max - (u_max/(H/2)^2)*(y - y_c)^2,  u_max = 1.5*Ub
+    // Ub = 3 m/s, H = 3 mm -> u_max = 4.5, coeff = 2e6, origin y_c = 3 mm.
+    // (H unchanged from the straight channel, so only the origin moves.)
+    // Ub is the sweep variable in v0.6-redux; g = 6*Ub/H = 2000*Ub.
+    inlet
+    {
+        type            fixedProfile;
+        profile         polynomial
+        (
+            ((4.5 0 0)     (0 0 0))
+            ((-2e6 0 0)    (2 0 0))
+        );
+        direction       (0 1 0);
+        origin          0.003;
+    }
+    outlet
+    {
+        type            inletOutlet;
+        inletValue      uniform (0 0 0);
+        value           uniform (3 0 0);
+    }
+    // All solid walls no-slip: approach-channel walls, the two step faces,
+    // and the expansion walls. The flame anchors in the corner recirculation
+    // behind the steps and creeps up the approach-channel walls at onset.
+    walls
+    {
+        type            noSlip;
+    }
+    frontAndBack
+    {
+        type            empty;
+    }
+}
+
+// ************************************************************************* //

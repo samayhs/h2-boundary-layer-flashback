@@ -1,0 +1,65 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  7
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+application     dfLowMachFoam;
+
+startFrom       startTime;
+
+startTime       0;
+
+stopAt          endTime;
+
+// v0.5 ignition transient: 10 ms covers slab ignition, core washout
+// (~2.5 ms) and any near-wall behaviour; 40 write frames for animation
+endTime         0.01;
+
+deltaT          1e-7;
+
+maxDeltaT       2e-6;
+
+adjustTimeStep  yes;
+
+maxCo           0.4;
+
+writeControl    adjustableRunTime;
+
+writeInterval   2.5e-4;
+
+purgeWrite      0;
+
+writeFormat     ascii;
+
+// 8 digits so small absolute-pressure differences survive the write
+// (at 6, p ~ 101325 Pa quantizes to 1 Pa and the ~2 Pa channel drop staircases)
+writePrecision  8;
+
+writeCompression on;
+
+timeFormat      general;
+
+timePrecision   6;
+
+runTimeModifiable true;
+
+// adjustTimeStep yes;
+
+// maxCo  0.8;
+
+// maxDeltaT 1e-4;
+
+
+// ************************************************************************* //
