@@ -100,6 +100,22 @@ closure (Ub + U_f)·H = S_L_eff·L_arc to 3-10 % in all four cases:
 The L&vE onset test requires the rim-anchored configuration → v0.6b
 (outlet-flush ignition, Ub = 2-5), running as of this commit.
 
+**v0.6b RESULT (2026-07-23): all four also flashed back** — U_f =
+{-1.15, -1.27, -2.03, -1.62} m/s at Ub = {2,3,4,5}. Eight cases across
+both configs, g = 4000-12000 1/s: none held. The straight H = 3 mm
+premixed channel cannot isolate L&vE onset (structural — a surviving
+flame spans the full ~5-d_q height and area-amplifies). See
+decisions_log 2026-07-23 for the full mechanism. The g_crit(phi)
+prediction below is retained as the target for a future rim-anchored
+geometry; it was NOT the operative mechanism here.
+
+**Validated instead — confined area-amplification closure** (8 runs):
+
+    U_f = S_L_eff * L_arc / H  -  U_b      (S_L_eff = 2.5734 m/s)
+
+holds to ~10 % (L_arc/H = 1.4-3.6, measured from the T=1500 K
+interface). Figure: docs/figures/v06_sweep.png.
+
 **CORRECTED 2026-07-22 (after the v0.5 run contradicted the first
 estimate):** the naive g_crit(1.0) = S_L/d_q ~ 3900 1/s using the
 parallel-plate quenching distance (d_q ~ 0.6 mm) predicted no flashback

@@ -31,10 +31,39 @@ the front washes against the exit and can only re-enter through the
 wall boundary layer — the rim-stabilized configuration the theory is
 about. Sweep relaunched at Ub = {2, 3, 4, 5} (g = 4000-10000 1/s).
 
-Portfolio note: v0.6a is not a wasted result — the area-amplification
-closure is a genuine quantitative validation of a different (and
-practically relevant: ducted/confined flashback) mechanism, and the
-falsified pre-registration demonstrates the discipline working.
+**v0.6b OUTCOME (2026-07-23): also all flashback.** The redesign did not
+change the result — Ub = {2,3,4,5} all crept upstream (U_f = -1.15,
+-1.27, -2.03, -1.62 m/s), same area-amplification closure. Eight cases
+total (both configs, g = 4000-12000 1/s): zero holds, zero blow-offs.
+
+**FINAL v0.6 CONCLUSION — the geometry cannot isolate L&vE onset.** Root
+cause is structural, not a setup bug: H = 3 mm is only ~5 quenching
+distances, so any flame that survives spans the full channel height.
+A full-span front in confined flow tilts, and its arc length L_arc
+(hence total burning rate) always exceeds the channel height — the
+kinematic balance U_f = S_L_eff*L_arc/H - Ub then forces net upstream
+propagation at every tested Ub, because L_arc/H measured 1.4-3.6 across
+the sweep and never approaches 1. Holding would require a near-flat
+front (L_arc/H ~ 1), which the two-sided wall quenching never permits.
+The classical L&vE g_crit describes a flame ANCHORED at an open burner
+rim with only a near-wall tongue free to advance; a fully-premixed
+confined duct has no such anchor and measures confined/ducted flashback
+instead. This is a known reason real BLF rigs use rim-anchored burners,
+not premixed channels.
+
+**What v0.6 delivers (revised from "match g_crit"):**
+1. A validated quantitative model of confined-channel area-amplified
+   flashback: the closure U_f = S_L_eff*L_arc/H - Ub holds to ~10 % over
+   8 independent runs (viz_v06_sweep.py panel b).
+2. A characterized negative result with mechanism: why a straight
+   premixed channel cannot reproduce classical BLF onset.
+3. The Cantera S_L(phi) + g_crit(phi) table stands as the prediction
+   that WOULD apply to a rim-anchored v0.7+ geometry, if pursued.
+
+Portfolio framing: a pre-registered prediction, falsified twice, each
+time diagnosed to a specific physical cause, ending in a quantitative
+model of the actual mechanism — stronger evidence of real capability
+than a clean match would have been.
 
 ---
 

@@ -91,6 +91,22 @@ engineered to avoid BLF altogether by design rather than mitigate it —
 the industry's other major response to this problem, and the opposite
 strategy from what this project studies.
 
+SECOND KNOWN LIMITATION (discovered empirically at v0.6, 2026-07-23):
+the straight premixed channel cannot isolate classical Lewis & von Elbe
+boundary-layer flashback ONSET. At H = 3 mm (~5 quenching distances)
+any surviving flame spans the full height, tilts, and its arc-length
+(area) amplification drives net upstream propagation at every gradient
+tested (g = 4000-12000 1/s, 8 runs both ignition configs, zero holds).
+The kinematic closure U_f = S_L_eff*L_arc/H - Ub holds to ~10%. L&vE
+g_crit describes a RIM-ANCHORED flame with only a near-wall tongue free
+to move; a fully-premixed confined duct has no anchor. This is why real
+BLF rigs use rim-anchored burners. Consequence: v0.6's deliverable is
+the validated area-amplification model + this characterized negative
+result, NOT the originally-planned g_crit match. The Cantera
+g_crit(phi) table stands as the prediction for a future rim-anchored
+geometry. Full record: docs/decisions_log.md (2026-07-23),
+docs/benchmark_numbers.md.
+
 ## Version roadmap
 
 **v0.1 — Local install & build verification**
