@@ -68,6 +68,22 @@ H2_Li mechanism, T_u = 300 K, p = 101325 Pa (`chemistry/sL_sweep.py`):
 |-----|-----|------|-------------------|
 | 1.00 | 2.3209 m/s | 2380.8 K | 0.3625 mm |
 
+**PRE-REGISTERED PREDICTION (2026-07-22, committed BEFORE the v0.6
+sweep runs finished):** the full Cantera S_L(phi) sweep is done
+(`chemistry/sL_sweep_results.json`; S_L peaks 3.045 m/s at phi=1.5),
+and the penetration distance was measured from the v0.5 fields
+themselves: dead space converges to **d_p = 0.325 mm, identical on
+both walls**. Therefore:
+
+    g_crit = S_L / d_p = 2.3209 / 3.25e-4 ~ 7,100 1/s   (Cantera S_L)
+    g_crit = 2.5734 / 3.25e-4 ~ 7,900 1/s               (in-solver S_L, +11% mesh bias)
+
+Prediction for the concurrent Ub = {4, 5, 6} sweep (g = {8000, 10000,
+12000}): **Ub = 4 marginal (at/just above onset), Ub = 5 and 6 hold or
+wash out; onset bracket [6000, 8000] 1/s.** Cross-check: at Ub = 4 the
+local flow speed at y = d_p is u(0.325 mm) = 2.32 m/s = Cantera S_L
+almost exactly — the L&vE tangency condition sits right at Ub ~ 4.
+
 **CORRECTED 2026-07-22 (after the v0.5 run contradicted the first
 estimate):** the naive g_crit(1.0) = S_L/d_q ~ 3900 1/s using the
 parallel-plate quenching distance (d_q ~ 0.6 mm) predicted no flashback
