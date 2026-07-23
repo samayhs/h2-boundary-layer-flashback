@@ -34,6 +34,31 @@ reproduces it to 0.1 % on the flashback-resolution mesh.
 
 ---
 
+## v0.5 — Reacting flow, in-solver chemistry ✓ PASSED (2026-07-22)
+
+**Gate: S_L consistent with Cantera 1D.** Pseudo-1D duct (all lateral
+faces empty), inlet velocity = Cantera S_L, front drift = flame-speed
+error (`scripts/make_oneD_SL_case.py`):
+
+| dx | cells/delta_f | S_L(DeepFlame) | error vs Cantera 2.3209 |
+|----|---------------|----------------|--------------------------|
+| 50 um (production mesh) | 7.25 | 2.5734 m/s | +10.88 % |
+| 25 um | 14.5 | 2.4412 m/s | +5.18 % |
+| Richardson (1st order) | — | **2.3209 m/s** | **0.00 %** |
+
+Error ratio 2.10 = clean first-order convergence (Euler ddt + operator
+splitting). T_ad reproduced to +0.3 % (2387.6 vs 2380.8 K).
+**KNOWN BIAS for v0.6:** the production 50 um mesh burns ~11 % fast;
+any measured onset gradient inherits a bias of that order — quote it.
+
+**2D ignition transient (Ub = 3 m/s baseline, g = 6000 1/s):**
+flame creeps UPSTREAM along the upper-wall boundary layer at 1.91 m/s,
+leading edge riding ~0.35 mm off the wall; the last ~60 um at both
+walls never ignites (quenching dead space intact). Implies
+g_crit > 6000 1/s — see the corrected estimate below.
+
+---
+
 ## v0.6 — Lewis & von Elbe critical velocity gradient (g_crit)
 
 **Status: first sweep point computed (2026-07-22).** Cantera FreeFlame,
@@ -43,11 +68,17 @@ H2_Li mechanism, T_u = 300 K, p = 101325 Pa (`chemistry/sL_sweep.py`):
 |-----|-----|------|-------------------|
 | 1.00 | 2.3209 m/s | 2380.8 K | 0.3625 mm |
 
-Implications locked in: mesh gives 7.25 cells across delta_f (50 um
-streamwise); with the d_q ~ 0.6 mm literature estimate,
-g_crit(1.0) ~ 3900 1/s < 6000 1/s at the Ub = 3 m/s baseline, so the
-baseline is predicted NOT to flash back. Full phi sweep + documented
-d_q source: v0.6.
+**CORRECTED 2026-07-22 (after the v0.5 run contradicted the first
+estimate):** the naive g_crit(1.0) = S_L/d_q ~ 3900 1/s using the
+parallel-plate quenching distance (d_q ~ 0.6 mm) predicted no flashback
+at the Ub = 3 baseline (g = 6000). The simulation showed clear upstream
+creep at that gradient. The error was the length scale: L&vE's criterion
+uses the PENETRATION (dead-space) distance — roughly half the two-plate
+quenching distance — giving g_crit ~ 8,000–12,000 1/s, consistent with
+Lewis & von Elbe's own experimental ~1e4 1/s for stoich H2/air, and
+with the observed creep at 6000. Consequence: the v0.6 sweep goes UP in
+Ub from the baseline to bracket the holding gradient. Full phi sweep +
+documented d_q/d_p source still required for the quantitative target.
 
 **The target.** Classical Lewis & von Elbe boundary-layer flashback
 theory: a premixed flame flashes back along a wall when the local wall

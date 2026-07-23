@@ -5,6 +5,24 @@ record. Newest entries at the top.
 
 ---
 
+## 2026-07-22 — g_crit length scale corrected by the v0.5 simulation
+
+The pre-run flashback estimate used g_crit = S_L/d_q with d_q = the
+parallel-plate quenching distance (0.6 mm), predicting no flashback at
+the Ub = 3 m/s baseline (g = 6000 > 3900). The v0.5 ignition transient
+showed sustained upstream boundary-layer creep at exactly that
+condition — with the wall dead space intact, so not a quenching-model
+artifact. Root cause: L&vE's criterion is built on the *penetration
+distance* (dead-space thickness, ~half the two-plate quenching
+distance), giving g_crit ~ 8,000–12,000 1/s — consistent with both the
+classical experimental ~1e4 1/s for stoich H2/air and the simulated
+creep. The v0.6 sweep therefore brackets onset by *increasing* Ub.
+Recorded because a validation-target estimate was revised after (and
+because of) a simulation result — the revision is theory-side, and the
+classical experimental number was never in conflict.
+
+---
+
 ## 2026-07-22 — v0.5 mechanism: H2_Li (Li et al. 2004)
 
 CLAUDE.md's default suggestion was Burke et al. 2012. Chosen instead:
