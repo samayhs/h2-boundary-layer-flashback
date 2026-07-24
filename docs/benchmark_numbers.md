@@ -70,6 +70,35 @@ docs/figures/v04cf_suddenexp.png.
 
 ---
 
+## v0.5-redux — Reacting flow in the rim-anchored geometry ✓ PASSED (2026-07-24)
+
+Chemistry on, seeded from the converged v0.4-redux cold field (recirculation
+anchor pre-established), ignited in the step region, Ub = 3 (g = 6000 1/s).
+Run reached t = 0.014 s (95%; VM clipped the last 5% but the flame had fully
+settled by t = 0.010 s -- see workflow memory, recovered from on-disk frames
+without a re-run). Clean: 0 bounding warnings, T_max ~2310 K (physical).
+
+**RESULT: boundary-layer flashback into the burner** -- the phenomenon the
+straight channel could NOT isolate, now reproduced in the correct
+configuration. The flame:
+- ignites at the step lip, detaches, and propagates upstream into the
+  approach channel as a near-wall tongue (leading edge at y ~ 0.3-0.4 mm
+  from the wall -- in the boundary layer, unburnt core still flowing);
+- creeps at 1.71 m/s upstream (fit t = 2-8 ms), reaching the burner inlet
+  (x = 0) by t = 10 ms, then sits there.
+
+**Consistent with the pre-registered g_crit ~7100 1/s:** at g = 6000 < g_crit
+the flame is predicted to flash back, and it does. This is the first onset
+data point in the correct (rim-anchored) configuration, and it is the near-
+wall creep mechanism (leading edge in the BL), distinct from the confined-
+channel area amplification of v0.6.
+
+**Sets v0.6-redux sweep direction: UPWARD** in Ub (raise g above g_crit to
+find where the flame stops flashing and holds at the lip = onset).
+Figure: docs/figures/v05redux_blf.png.
+
+---
+
 ## v0.5 — Reacting flow, in-solver chemistry ✓ PASSED (2026-07-22)
 
 **Gate: S_L consistent with Cantera 1D.** Pseudo-1D duct (all lateral

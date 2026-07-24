@@ -15,10 +15,13 @@ FoamFile
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-// Ignition: a slab of complete-combustion products at the adiabatic flame
-// temperature (Cantera/H2_Li at phi=1: T_ad = 2381 K), placed at
-// x = 24-27 mm -- downstream, clear of the outlet BC. The default values
-// restate the ambient premixture (no-op outside the slab).
+// Ignition for the rim-anchored geometry: a slab of complete-combustion
+// products at T_ad (Cantera/H2_Li, phi=1: 2381 K) filling the expansion
+// just behind the step, x = 15-23 mm, full height y = 0-6 mm. The jet core
+// blows the central products downstream, but the strong step recirculation
+// (v0.4-redux: reverse flow fills the expansion) retains hot products at the
+// two lips and anchors the flame there. Applied ON TOP of the converged
+// cold-flow U/p field, so the recirculation anchor is already established.
 
 defaultFieldValues
 (
@@ -32,7 +35,7 @@ regions
 (
     boxToCell
     {
-        box (0.024 0 -1) (0.027 0.003 1);
+        box (0.015 -1 -1) (0.023 0.007 1);
         fieldValues
         (
             volScalarFieldValue T    2380
