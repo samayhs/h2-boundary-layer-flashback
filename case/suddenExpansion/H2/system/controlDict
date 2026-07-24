@@ -23,13 +23,14 @@ startTime       0;
 
 stopAt          endTime;
 
-// v0.5 ignition transient: 10 ms covers slab ignition, core washout
-// (~2.5 ms) and any near-wall behaviour; 40 write frames for animation
-endTime         0.01;
+// v0.4-redux cold flow: 0.06 s ~ 3-4 flow-through times (approach 15mm@3m/s
+// + expansion 20mm@~1.5m/s ~ 18 ms), long enough for the step recirculation
+// zones to settle. Steadiness verified between writes before analysis.
+endTime         0.06;
 
-deltaT          1e-7;
+deltaT          1e-6;
 
-maxDeltaT       2e-6;
+maxDeltaT       1e-5;
 
 adjustTimeStep  yes;
 
@@ -37,7 +38,7 @@ maxCo           0.4;
 
 writeControl    adjustableRunTime;
 
-writeInterval   2.5e-4;
+writeInterval   0.005;
 
 purgeWrite      0;
 

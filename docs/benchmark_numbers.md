@@ -34,6 +34,30 @@ reproduces it to 0.1 % on the flashback-resolution mesh.
 
 ---
 
+## v0.4-redux — Sudden-expansion cold flow ✓ PASSED (2026-07-23)
+
+Rim-anchored geometry (case/suddenExpansion/H2), chemistry off, Ub = 3 m/s.
+Run to steady state: max|dU| between the 0.055 and 0.06 s writes =
+5.5e-4 of u_max (the recirculation needed until ~0.055 to settle, longer
+than the straight channel's 0.03 -- hence the endTime choice).
+
+| Check | Result | Criterion |
+|-------|--------|-----------|
+| approach-channel profile vs Poiseuille | max 0.20% of u_max | < 1% |
+| approach-channel wall gradient g | 6039 vs 6000 1/s (+0.65%) | the control variable survives the downstream expansion |
+| step recirculation (flame anchor) | fills the 20 mm expansion (13.3 step-heights, jet collimated, no in-domain reattachment); strongest reverse flow -0.33 m/s | present + robust |
+| approach channel cleanliness | ZERO reverse-flow cells at x < 15 | burner approach uncontaminated |
+
+**ACTION ITEM for v0.5-redux (outlet BC):** the recirculation reaches
+the outlet, giving weak reverse flow there (-0.09 m/s, 3% of Ub, 198/720
+outlet cells). The cold run handled it (inletOutlet), but for the
+reacting run (hot products recirculating to the outlet) upgrade the
+outlet U BC to `pressureInletOutletVelocity` (keeps waveTransmissive p).
+Lengthening the domain would not help -- the laminar jet stays collimated
+and never reattaches. Figure: docs/figures/v04cf_suddenexp.png.
+
+---
+
 ## v0.5 — Reacting flow, in-solver chemistry ✓ PASSED (2026-07-22)
 
 **Gate: S_L consistent with Cantera 1D.** Pseudo-1D duct (all lateral

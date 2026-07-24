@@ -15,7 +15,10 @@ FoamFile
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-chemistry            on;
+// off for v0.4-redux cold-flow validation; switches on at v0.5-redux.
+// NOTE: the mechanism yaml below is still loaded by Cantera for thermo/
+// transport even with chemistry off, so it must be present in the run dir.
+chemistry            off;
 
 // Li et al. 2004 (9 species / 19 reactions): classic, widely validated
 // H2/O2 mechanism, shipped in-repo (no external download), appropriate at
