@@ -38,10 +38,13 @@ boundaryField
         direction       (0 1 0);
         origin          0.003;
     }
+    // pressureInletOutletVelocity (not inletOutlet): the step recirculation
+    // reaches the outlet (v0.4-redux found weak reverse flow there), and with
+    // a flame present hot products recirculate to the exit -- this BC derives
+    // the inflow velocity from the flux rather than clamping it to zero.
     outlet
     {
-        type            inletOutlet;
-        inletValue      uniform (0 0 0);
+        type            pressureInletOutletVelocity;
         value           uniform (3 0 0);
     }
     // All solid walls no-slip: approach-channel walls, the two step faces,

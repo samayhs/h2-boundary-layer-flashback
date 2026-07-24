@@ -48,13 +48,25 @@ than the straight channel's 0.03 -- hence the endTime choice).
 | step recirculation (flame anchor) | fills the 20 mm expansion (13.3 step-heights, jet collimated, no in-domain reattachment); strongest reverse flow -0.33 m/s | present + robust |
 | approach channel cleanliness | ZERO reverse-flow cells at x < 15 | burner approach uncontaminated |
 
-**ACTION ITEM for v0.5-redux (outlet BC):** the recirculation reaches
-the outlet, giving weak reverse flow there (-0.09 m/s, 3% of Ub, 198/720
-outlet cells). The cold run handled it (inletOutlet), but for the
-reacting run (hot products recirculating to the outlet) upgrade the
-outlet U BC to `pressureInletOutletVelocity` (keeps waveTransmissive p).
-Lengthening the domain would not help -- the laminar jet stays collimated
-and never reattaches. Figure: docs/figures/v04cf_suddenexp.png.
+**Outlet BC (upgraded + verified):** the recirculation reaches the outlet
+(weak reverse flow -0.09 m/s in cold flow). Upgraded the outlet U BC to
+`pressureInletOutletVelocity` (keeps waveTransmissive p) for the reacting
+run, where hot products recirculate to the exit. Lengthening the domain
+would not help -- the laminar jet stays collimated and never reattaches.
+
+VERIFIED by restart from the converged 0.06 field with the new BC
+(0.06 -> 0.065, stable, 0 bounding, exit 0):
+
+| Quantity | inletOutlet | pressureInletOutletVelocity |
+|----------|-------------|------------------------------|
+| approach wall gradient g | 6038.7 1/s | 6007.4 1/s (both ~6000 theory) |
+| approach profile max dev | 0.195% | 0.053% |
+| outlet min u (reverse) | -0.0897 m/s | -0.1865 m/s (permits physical inflow) |
+
+The control variable (approach gradient) is unchanged -- confirming it is
+pinned by the fixedProfile inlet, not the outlet, so the cold-flow
+validation did NOT need a full re-run. Figure:
+docs/figures/v04cf_suddenexp.png.
 
 ---
 
