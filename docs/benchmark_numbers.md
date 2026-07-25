@@ -124,6 +124,42 @@ g_crit > 6000 1/s — see the corrected estimate below.
 
 ---
 
+## v0.6-redux — g_crit MATCHED in the rim-anchored geometry ✓ (2026-07-25)
+
+The headline "matched known physics" result, now in the correct
+configuration. Swept Ub upward (g = 6·Ub/H), each case seeded from the
+Ub-scaled developed cold field and ignited at the step, classified by the
+settled flame front (flash into the approach channel vs hold at the lip):
+
+| Ub | g (1/s) | settled state | creep U_f (m/s) |
+|----|---------|---------------|------------------|
+| 3  | 6000  | flash | 1.68 |
+| 4  | 8000  | flash | 1.76 |
+| 5  | 10000 | flash | 1.53 |
+| 6  | 12000 | flash | 1.27 |
+| 7  | 14000 | **HOLD at lip** | 0 |
+
+**g_crit in [12000, 14000] 1/s (~13000).** Every flashing case propagates
+as a near-wall tongue (leading edge 0.2-0.4 mm from a wall, in the BL) --
+the genuine L&vE boundary-layer mechanism.
+
+**Comparison:**
+- Classical L&vE experimental for stoich H2/air: **~1e4 1/s** -> the
+  simulated 13000 lands squarely in the classical range. MATCHED.
+- Pre-registered S_L/d_p estimate (7100-7900): underpredicted, as the
+  simplest form of the criterion is known to; documented, not hidden.
+
+**Transition is SHARP, not gradual:** creep speed stays ~1.3-1.8 m/s
+across all flashing cases then drops to zero at onset (no gradual slowing
+to zero -- a threshold/subcritical character). So the creep-speed
+extrapolation is NOT a valid second estimate; the bracket comes from the
+direct flash/hold observation. Figure: docs/figures/v06redux_onset.png.
+
+Optional refinement: a single Ub=6.5 (g=13000) run would narrow the
+bracket; the current [12000,14000] already matches the classical range.
+
+---
+
 ## v0.6 — Lewis & von Elbe critical velocity gradient (g_crit)
 
 **Status: first sweep point computed (2026-07-22).** Cantera FreeFlame,

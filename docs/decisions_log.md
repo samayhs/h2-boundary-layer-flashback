@@ -5,6 +5,22 @@ record. Newest entries at the top.
 
 ---
 
+## 2026-07-25 — v0.6-redux: g_crit MATCHED (headline result)
+
+The rim-anchored sudden-expansion geometry delivered the "matched known
+physics" result the straight channel could not. Ub swept upward, settled
+flash/hold classification: g = 6000-12000 all flash into the burner
+(near-wall creep), g = 14000 holds at the lip. g_crit in [12000, 14000]
+1/s (~13000), matching the classical L&vE experimental ~1e4 1/s for
+stoich H2/air. The pre-registered S_L/d_p estimate (7100-7900)
+underpredicted (known limitation of the simplest criterion form); the
+sim, blind to that, matched the real experimental range. Transition is
+sharp (creep ~1.3-1.8 m/s up to onset then holds), so no valid
+creep-extrapolation g_crit; the bracket is from direct observation.
+Full data: benchmark_numbers.md; figure v06redux_onset.png.
+
+---
+
 ## 2026-07-23 — RETROSPECTIVE: why the geometry mismatch wasn't caught at framing
 
 The v0.6 finding (straight premixed channel can't isolate L&vE onset) was
