@@ -1,0 +1,66 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  7
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+application     dfLowMachFoam;
+
+startFrom       startTime;
+
+startTime       0;
+
+stopAt          endTime;
+
+// v0.5-redux reacting run: seeded from the converged cold field, so only
+// the flame transient needs to settle. 15 ms ~ enough for the flame to
+// establish at the lip and confirm it holds at baseline Ub=3; 30 frames.
+endTime         0.015;
+
+deltaT          1e-7;
+
+maxDeltaT       2e-6;
+
+adjustTimeStep  yes;
+
+maxCo           0.4;
+
+writeControl    adjustableRunTime;
+
+writeInterval   0.0005;
+
+purgeWrite      0;
+
+writeFormat     ascii;
+
+// 8 digits so small absolute-pressure differences survive the write
+// (at 6, p ~ 101325 Pa quantizes to 1 Pa and the ~2 Pa channel drop staircases)
+writePrecision  8;
+
+writeCompression on;
+
+timeFormat      general;
+
+timePrecision   6;
+
+runTimeModifiable true;
+
+// adjustTimeStep yes;
+
+// maxCo  0.8;
+
+// maxDeltaT 1e-4;
+
+
+// ************************************************************************* //

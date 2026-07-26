@@ -1,0 +1,49 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  7
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      setFieldsDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Ignition for the rim-anchored geometry: a slab of complete-combustion
+// products at T_ad (Cantera/H2_Li, phi=1: 2381 K) filling the expansion
+// just behind the step, x = 15-23 mm, full height y = 0-6 mm. The jet core
+// blows the central products downstream, but the strong step recirculation
+// (v0.4-redux: reverse flow fills the expansion) retains hot products at the
+// two lips and anchors the flame there. Applied ON TOP of the converged
+// cold-flow U/p field, so the recirculation anchor is already established.
+
+defaultFieldValues
+(
+    volScalarFieldValue T    300
+    volScalarFieldValue H2   0.02852
+    volScalarFieldValue O2   0.22635
+    volScalarFieldValue H2O  0
+);
+
+regions
+(
+    boxToCell
+    {
+        box (0.015 -1 -1) (0.023 0.007 1);
+        fieldValues
+        (
+            volScalarFieldValue T    2380
+            volScalarFieldValue H2   0
+            volScalarFieldValue O2   0
+            volScalarFieldValue H2O  0.25487
+        );
+    }
+);
+
+// ************************************************************************* //
