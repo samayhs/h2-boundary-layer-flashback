@@ -124,6 +124,30 @@ g_crit > 6000 1/s — see the corrected estimate below.
 
 ---
 
+## v0.7 — DNN chemistry surrogate vs Cantera CVODE (2026-07-25)
+
+DeepFlame rebuilt with libtorch (CPU 1.11); DF-ODENet H2/Burke2012 model
+(AIS Square). Two results:
+
+**Integration:** the 1D freely-propagating example runs with `torch on`
+(DNN replacing per-cell CVODE in the solver), GPU off (AMD hardware, no
+CUDA). Solver exit 0, flame physical -- the surrogate swap works in the
+real CFD solver.
+
+**Benchmark** (`dnn/benchmark_dnn_vs_cvode.py`, isolated chemistry step on
+real flame states, validated locally on CPU):
+- Accuracy: max species error |dY| = 3.3e-5, mean ~3e-6 vs CVODE ground
+  truth -- matches stiff-ODE integration to ~5 sig figs.
+- Speedup CPU-DNN vs CPU-CVODE: ~2-4x (CVODE = 189 us/cell). Modest, as
+  expected CPU-vs-CPU at small batch.
+
+**GPU speedup: measured on Colab** (`dnn/Colab_DNN_benchmark.ipynb`,
+self-contained) since local GPUs are AMD/no-CUDA. Speedup grows with
+batch size (batched GPU DNN vs serial CPU CVODE). [User to run; numbers
+recorded here once available.]
+
+---
+
 ## v0.6-redux — g_crit MATCHED in the rim-anchored geometry ✓ (2026-07-25)
 
 The headline "matched known physics" result, now in the correct

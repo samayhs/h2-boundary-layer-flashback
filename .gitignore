@@ -13,6 +13,11 @@ constant/polyMesh/
 __pycache__/
 *.pyc
 
+# DNN model binaries (downloaded at run time from AIS Square)
+*.pt
+DNN_model.zip
+dnn_benchmark_results.json
+
 # OS cruft
 Thumbs.db
 .DS_Store
