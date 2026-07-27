@@ -39,8 +39,12 @@ exceeds the critical gradient.
   (Richardson-extrapolated to the Cantera value; the shipped 50 um mesh runs
   ~11% fast, first-order convergent — documented).
 - **Flashback onset:** sweeping Ub, the critical gradient brackets to
-  g_crit ~ 12000-14000 1/s, matching the classical Lewis & von Elbe
-  experimental range for stoichiometric H2/air (~1e4 1/s).
+  g_crit ~ 12000-13000 1/s (flash <=12000, holds >=13000). This is the
+  correct order of magnitude (O(1e4)) but ~30-50% ABOVE the experimental
+  stoichiometric H2/air value (~8000-9000 1/s; Kalantari & McDonell,
+  Prog. Energy Combust. Sci. 61 (2017) Fig. 32; original data von Elbe &
+  Mentser). A mechanism-capturing proof of concept, not a calibrated
+  predictor.
 
 ### How tested
 
@@ -71,6 +75,53 @@ examples/dfLowMachFoam/notorch/twoD_boundaryLayerFlashback/H2/
 4. Gzip the `0/` fields to match the other examples (they ship `*.gz`).
 5. Commit, push to the fork.
 6. `gh pr create --repo deepmodeling/deepflame-dev` with the title/body above.
+
+## PR REQUIREMENTS (verified 2026-07-26)
+
+**Formal requirements: essentially none.** No CONTRIBUTING.md, CLA, DCO,
+sign-off, issue/PR templates, or code of conduct anywhere in the repo. It
+is a research-group repo; external contributors (varied usernames) get
+merged readily.
+
+**Target branch: `master`** (the default branch; NOT `main`/`master` — it
+is literally `master`). CI (`CPU_inferencce_validation.yml`) triggers on PRs
+to `master`.
+
+**CI does NOT gate this example.** The workflow runs on a self-hosted GPU
+runner `if: github.repository_owner == 'deepmodeling'`, so it does not run on
+forks. It builds DeepFlame and runs the `test/` ctest suite — NOT all
+examples. New examples are not registered in CI, so ours won't be
+auto-validated (nor blocked) by it.
+
+**The de-facto structure — from merged PR #584 "Add H2 EVO case in notorch"
+(the near-exact analog, +843/-0, 27 files, merged with 1 review / 0
+comments / EMPTY body):**
+- `examples/dfLowMachFoam/notorch/<caseName>/H2/`
+- `0/*.gz` — fields shipped **gzip-compressed** (we currently ship
+  uncompressed -> gzip them to match).
+- `constant/` + `system/` dicts — same set we have.
+- Mechanism yaml shipped as a **real in-case file** (Burke2012_s9r23.yaml),
+  NOT a symlink. => our in-case `H2_Li.yaml` copy is CORRECT (resolves the
+  earlier symlink-vs-copy question: copy, matching #584).
+- `Allrun` + `Allclean`. **No ReadMe** in #584 — ours is a value-add, not
+  required.
+
+**How our prepared example measures up:** structure matches #584 exactly.
+- (1) `0/` fields gzipped ✓ (done 2026-07-26, U 1.8MB->0.6MB).
+- (2) mechanism as in-case real file ✓ — #584 shipped Burke2012_s9r23.yaml
+  the same way, so the copy is CORRECT, not an open item (earlier
+  symlink-vs-copy question resolved: copy).
+- (3) target `master` — set at PR time (not yet done).
+- (4) fresh-checkout `./Allrun` convergence ✓ verified (ran to 0.015,
+  flashed to inlet x=0.28mm, allrun_exit=0).
+- (5) ReadMe + thorough body kept as positive differentiators.
+
+**VALIDATION HONESTY (updated 2026-07-26 after reading Fig 32).** The
+simulated onset g_crit ~12000-13000 1/s OVERPREDICTS the experimental
+stoichiometric H2/air value (~8000-9000 1/s, Fig 32) by ~30-50% and sits
+at/above the experimental peak (~11000 at phi=1.59). Correct order of
+magnitude, NOT a quantitative match. The PR body must state this honestly
+(see the revised wording below) -- do NOT claim "matched known physics".
 
 ## Open questions to confirm before submitting
 - **Author identity:** the PR opens publicly under the samayhs GitHub

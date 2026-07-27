@@ -35,8 +35,14 @@ wall, unburnt core still flowing), reaching the burner inlet in ~10 ms.
 
 To find the flashback onset, raise the inlet velocity (edit `0/U` — both the
 `internalField` scale and the `fixedProfile` inlet `u_max`/coefficient) and
-re-run: the flame holds at the lip once g exceeds the critical gradient
-(~12000-14000 1/s for this mixture, consistent with classical H2/air data).
+re-run: the flame holds at the lip once g exceeds the critical gradient. In
+this configuration the transition brackets to g_crit ≈ 12000–13000 1/s
+(flash at 12000; holds at 13000 and 14000). That is the correct order of
+magnitude (O(10⁴)) but ~30–50% ABOVE the experimental stoichiometric H2/air
+value of ~8000–9000 1/s (Kalantari & McDonell, Prog. Energy Combust. Sci.
+61 (2017), Fig. 32; original data von Elbe & Mentser). This case is a
+mechanism-capturing proof of concept, not a quantitatively calibrated
+flashback predictor.
 
 ## Numerics
 
