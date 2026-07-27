@@ -24,6 +24,7 @@ CASES = [
     (4, os.path.join(TD, "v06r_ub4_traj.json")),
     (5, os.path.join(TD, "v06r_ub5_traj.json")),
     (6, os.path.join(TD, "v06r_ub6_traj.json")),
+    (6.5, os.path.join(TD, "v06r_ub65_traj.json")),
     (7, os.path.join(TD, "v06r_ub7_traj.json")),
 ]
 
@@ -51,40 +52,40 @@ for ub, path in CASES:
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.5, 5.0), dpi=150)
 
 # (a) state vs g
-ax1.axvspan(10000, 15000, color="#eaf5ef", zorder=0)
-ax1.text(12500, 0.62, "classical L&vE\nexperimental band\nH2/air ~1e4 1/s", fontsize=8,
-         color=GREEN, ha="center")
 ax1.axvline(7900, color=ORANGE, ls="--", lw=1.3)
-ax1.text(7900, 0.28, " pre-registered\n S_L/d_p estimate\n (7100-7900)", fontsize=8, color=ORANGE)
+ax1.text(7900, 0.30, " pre-registered\n estimate (C=2)\n 7100-7900", fontsize=8, color=ORANGE)
 for r in rows:
     yv = 0 if r["held"] else 1
     col = GREEN if r["held"] else BLUE
     ax1.plot(r["g"], yv, "o", ms=12, color=col, zorder=5)
-    ax1.annotate(f"Ub={r['ub']}", (r["g"], yv), fontsize=8, color=INK2,
+    ax1.annotate(f"Ub={r['ub']:g}", (r["g"], yv), fontsize=8, color=INK2,
                  xytext=(0, 13 if yv == 0 else -18), textcoords="offset points", ha="center")
-# transition band
-ax1.axvspan(12000, 14000, color="#fff3d6", zorder=1, alpha=0.7)
-ax1.text(13000, 0.5, "g_crit\n[12000,14000]", fontsize=9, color=INK, ha="center", weight="bold")
+# two-sided onset bracket (flash at 12000; holds at 13000 & 14000)
+ax1.axvspan(12000, 13000, color="#fff3d6", zorder=1, alpha=0.8)
+ax1.text(12500, 0.5, "g_crit\n[12000,13000]\nC~3.2", fontsize=8.5, color=INK, ha="center", weight="bold")
 ax1.set_yticks([0, 1]); ax1.set_yticklabels(["HOLD\nat lip", "FLASH\ninto burner"], fontsize=9)
 ax1.set_xlabel("wall velocity gradient  g = 6·U_b/H  [1/s]", fontsize=10, color=INK2)
 ax1.set_xlim(4500, 15500); ax1.set_ylim(-0.4, 1.4)
-ax1.set_title("(a)  flashback onset: sharp flash -> hold transition", fontsize=11, color=INK, loc="left")
+ax1.set_title("(a)  onset bracketed both sides: flash <=12000, hold >=13000", fontsize=10.5, color=INK, loc="left")
 
 # (b) leading-edge trajectory families: flash (dive to inlet) vs hold (flat)
 ax2.axhspan(15, 35, color="#eef3f9", zorder=0)
 ax2.axhline(15, color="#69f", lw=1.1, ls=":")
 ax2.text(0.3, 15.7, "step / lip (x=15)", fontsize=8, color="#4477cc")
 ax2.text(0.3, 1.0, "burner inlet (x=0)", fontsize=8, color=INK2)
-palette = {3: "#9ec5f4", 4: "#5598e7", 5: "#2a78d6", 6: "#184f95", 7: GREEN}
+palette = {3: "#cde2fb", 4: "#9ec5f4", 5: "#5598e7", 6: "#2a78d6", 6.5: GREEN, 7: "#0d366b"}
 for ub, path in CASES:
     traj = json.load(open(path))
     t = [r["t_ms"] for r in traj if r["x_lead"] is not None]
     xl = [r["x_lead"] for r in traj if r["x_lead"] is not None]
-    lab = f"Ub={ub} (g={2000*ub}) " + ("HOLD" if ub == 7 else "flash")
-    ax2.plot(t, xl, "-", lw=2.2 if ub == 7 else 1.6, color=palette[ub], label=lab)
+    held = ub >= 6.5
+    lab = f"Ub={ub:g} (g={int(2000*ub)}) " + ("HOLD" if held else "flash")
+    col = GREEN if ub == 6.5 else ("#0d366b" if ub == 7 else palette[ub])
+    ax2.plot(t, xl, "-", lw=2.4 if held else 1.6,
+             ls="-" if not held else "--" if ub == 7 else "-", color=col, label=lab)
 ax2.set_xlabel("t [ms]", fontsize=10, color=INK2)
 ax2.set_ylabel("leading-edge x [mm]", fontsize=10, color=INK2)
-ax2.set_title("(b)  front trajectories: flash dives to inlet; g=14000 holds at lip",
+ax2.set_title("(b)  trajectories: flash dives to inlet; g>=13000 holds at lip",
               fontsize=10.5, color=INK, loc="left")
 ax2.legend(fontsize=7.8, frameon=False, loc="center right")
 ax2.set_ylim(-1, 24)
