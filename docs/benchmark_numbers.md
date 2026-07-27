@@ -148,39 +148,70 @@ recorded here once available.]
 
 ---
 
-## v0.6-redux — g_crit MATCHED in the rim-anchored geometry ✓ (2026-07-25)
+## v0.6-redux — flashback onset, rim-anchored geometry ✓ (2026-07-26)
 
-The headline "matched known physics" result, now in the correct
-configuration. Swept Ub upward (g = 6·Ub/H), each case seeded from the
-Ub-scaled developed cold field and ignited at the step, classified by the
-settled flame front (flash into the approach channel vs hold at the lip):
+Swept Ub upward (g = 6·Ub/H), each case seeded from the Ub-scaled developed
+cold field and ignited at the step, classified by the settled flame front
+(flash into the approach channel vs hold at the lip):
 
-| Ub | g (1/s) | settled state | creep U_f (m/s) |
-|----|---------|---------------|------------------|
-| 3  | 6000  | flash | 1.68 |
-| 4  | 8000  | flash | 1.76 |
-| 5  | 10000 | flash | 1.53 |
-| 6  | 12000 | flash | 1.27 |
-| 7  | 14000 | **HOLD at lip** | 0 |
+| Ub  | g (1/s) | settled state | creep U_f (m/s) |
+|-----|---------|---------------|------------------|
+| 3   | 6000  | flash | 1.68 |
+| 4   | 8000  | flash | 1.76 |
+| 5   | 10000 | flash | 1.53 |
+| 6   | 12000 | flash | 1.27 |
+| 6.5 | 13000 | **HOLD at lip** | 0 |
+| 7   | 14000 | **HOLD at lip** | 0 |
 
-**g_crit in [12000, 14000] 1/s (~13000).** Every flashing case propagates
-as a near-wall tongue (leading edge 0.2-0.4 mm from a wall, in the BL) --
-the genuine L&vE boundary-layer mechanism.
+**g_crit in [12000, 13000] 1/s (~12500), a TWO-SIDED bracket** (flash at
+12000; holds at 13000 AND 14000) — not pinned by a single point. Every
+flashing case propagates as a near-wall tongue (leading edge 0.2–0.4 mm
+from a wall, in the BL) — the L&vE boundary-layer mechanism.
 
-**Comparison:**
-- Classical L&vE experimental for stoich H2/air: **~1e4 1/s** -> the
-  simulated 13000 lands squarely in the classical range. MATCHED.
-- Pre-registered S_L/d_p estimate (7100-7900): underpredicted, as the
-  simplest form of the criterion is known to; documented, not hidden.
+**Consistency with the critical-gradient model (the defensible claim).**
+The semi-empirical model is g_c = C·(S_L/δ_q) [Berlad et al.; Kalantari &
+McDonell 2017, Eq. 21], NOT g = S_L/δ. Solving for the constant the
+simulation implies (δ_q = 2·d_p = 0.65 mm, since von Elbe & Mentser give
+penetration distance ≈ ½ quenching distance):
 
-**Transition is SHARP, not gradual:** creep speed stays ~1.3-1.8 m/s
-across all flashing cases then drops to zero at onset (no gradual slowing
-to zero -- a threshold/subcritical character). So the creep-speed
-extrapolation is NOT a valid second estimate; the bracket comes from the
-direct flash/hold observation. Figure: docs/figures/v06redux_onset.png.
+    C = g_crit·δ_q/S_L = 12500 × 6.5e-4 / 2.5734 ≈ 3.2
 
-Optional refinement: a single Ub=6.5 (g=13000) run would narrow the
-bracket; the current [12000,14000] already matches the classical range.
+This sits inside the **documented C = 2.5–5 range** (Kalantari & McDonell:
+"C increases from 2.5 to 5 as g_c increases from 10 to 1e5 1/s"). It also
+explains the pre-registered miss: that estimate used g = S_L/d_p, i.e.
+effective C = 2; the ratio 3.2/2 ≈ 1.6 equals the underprediction factor
+(12500/7900 ≈ 1.58). The estimate was low for a specific, citable reason
+(wrong model constant), and the simulation lands on the documented one.
+
+**Mesh-bias arithmetic (per the +11% S_L bias, v0.5 §).** The production
+50 µm mesh burns ~11% fast, so the simulated onset is biased HIGH by ~11%:
+biased g_crit ~12500 (production mesh), bias-corrected ~11250. Both O(1e4).
+The C-consistency is bias-INDEPENDENT: C = g_crit·δ_q/S_L, and both g_crit
+and S_L carry the +11% proportionally, so it cancels — C ≈ 3.2 either way.
+
+**Transition is SHARP:** creep stays ~1.3–1.8 m/s across all flashing cases
+then drops to zero at onset (threshold/subcritical character), so the
+creep-speed extrapolation is NOT a valid second estimate — the bracket is
+from direct flash/hold observation. Figure: docs/figures/v06redux_onset.png.
+
+**HEADLINE WORDING — pending sign-off.** Defensible: "simulated onset is
+quantitatively consistent with the Berlad/von-Elbe critical-gradient model
+at C ≈ 3.2, within the documented 2.5–5 range, and O(1e4) like experimental
+H2/air data." Whether to call this "matched known physics" is a judgment
+left to the author. OPEN ITEM: the direct experimental stoich H2/air g_crit
+value must be read off Fig 32 of Kalantari & McDonell 2017 (its peak is at
+φ=1.59, ~40% H2; stoich sits below the peak) before any public claim.
+
+**Citations (verified 2026-07-26):**
+- B. Lewis, G. von Elbe, "Stability and structure of burner flames,"
+  J. Chem. Phys. 11 (1943) — primary source, critical-gradient concept.
+- B. Lewis, G. von Elbe, "Combustion, Flames and Explosions of Gases"
+  (Academic Press) — textbook treatment.
+- A. Kalantari, V. McDonell, Prog. Energy Combust. Sci. 61 (2017) 249–292 —
+  review; Eq. 21, C = 2.5–5 range, Fig 32 H2/air data.
+- G. von Elbe, M. Mentser — H2/air critical-gradient data (Fig 32) and
+  penetration distance ≈ ½ quenching distance.
+- A.L. Berlad et al. — Eq. 21, g_c = C·S_L/δ_q.
 
 ---
 
@@ -247,11 +278,15 @@ parallel-plate quenching distance (d_q ~ 0.6 mm) predicted no flashback
 at the Ub = 3 baseline (g = 6000). The simulation showed clear upstream
 creep at that gradient. The error was the length scale: L&vE's criterion
 uses the PENETRATION (dead-space) distance — roughly half the two-plate
-quenching distance — giving g_crit ~ 8,000–12,000 1/s, consistent with
-Lewis & von Elbe's own experimental ~1e4 1/s for stoich H2/air, and
-with the observed creep at 6000. Consequence: the v0.6 sweep goes UP in
-Ub from the baseline to bracket the holding gradient. Full phi sweep +
-documented d_q/d_p source still required for the quantitative target.
+quenching distance. SOURCE (added 2026-07-26): von Elbe & Mentser state the
+penetration distance is ≈ ½ the parallel-plate quenching distance, and the
+model constant in g_c = C·S_L/δ_q is C = 2.5–5 for g_c ~ 1e4 1/s (Kalantari
+& McDonell, Prog. Energy Combust. Sci. 61 (2017), Eq. 21) — see the
+v0.6-redux section above for the full citation list and the C ≈ 3.2
+consistency check. Consequence: the sweep goes UP in Ub to bracket onset.
+NOTE: the direct experimental stoich H2/air g_crit value must still be read
+off Fig 32 of that review (peak at φ=1.59; stoich sits below it) — do not
+assert a specific "~1e4 for stoich" figure without reading the plot.
 
 **The target.** Classical Lewis & von Elbe boundary-layer flashback
 theory: a premixed flame flashes back along a wall when the local wall
