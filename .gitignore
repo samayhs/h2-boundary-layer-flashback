@@ -1,6 +1,9 @@
 # Claude Code local settings (machine-specific)
 .claude/settings.local.json
 
+# Internal project-instructions / working notes (not for the public repo)
+CLAUDE.md
+
 # OpenFOAM case outputs (time directories, processor decompositions, logs)
 # — refined later as cases are added
 postProcessing/
